@@ -19,16 +19,16 @@ const lawCategories = [
     watermarkClass: 'text-spectral-crimson/[0.08]',
     stickyTop: 'top-[76px] md:top-24',
     quote: '「AI 給的是素材，不是成品。」',
-    desc: 'AI 生成的畫面常有物理錯誤、閃爍、細節前後對不上。我從一堆生成結果裡挑出能用的部分，和實拍素材合在一起，修到能上電視播。',
+    desc: 'AI 很快，但不穩：物理會錯、畫面會閃，細節每格都在變。我得反覆生成、挑出能用的片段，再和實拍合成，看不出哪裡是 AI。',
     params: [
       {
         key: 'Foxtron Cavira',
-        value: '實拍車輛行駛畫面，背景換成 AI 生成的淡江大橋，在 Flame 裡重新對齊透視，補上車身反光和光影。',
+        value: '實拍車輛行駛畫面，背景換成 AI 生成的淡江大橋，追蹤鏡頭對齊透視，再讓車身反光映出橋上的光影。',
         videoId: 'pCBQA1vEDig',
       },
       {
         key: '活沛多',
-        value: '用 AI 把實拍演員縮成迷你比例，再和其他 AI 角色放進同一個畫面互動。',
+        value: '以真人演員為原型，用 AI 生成迷你模型小人，再一塊塊拼接合成，讓小人和實拍演員在同一個畫面互動。',
         videoId: 'Y4CG2QNa5hs',
       },
     ],
