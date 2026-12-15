@@ -71,7 +71,8 @@ describe('portfolio.js 最佳化邏輯測試', () => {
       const getNames = (id, count) =>
         categories.find((c) => c.id === id).items.slice(0, count).map((i) => i.name);
 
-      expect(getNames('food', 7)).toEqual([
+      expect(getNames('food', 8)).toEqual([
+        '每朝双酵麥茶',
         'UCC',
         'Extra',
         '德克士炸雞',
@@ -122,13 +123,13 @@ describe('portfolio.js 最佳化邏輯測試', () => {
         '台灣Pay 共榮生活圈',
       ]);
 
-      // 驗證全站 97 筆作品無遺漏、無重複 bgImage
+      // 驗證全站 98 筆作品無遺漏、無重複 bgImage
       const allImages = categories.flatMap((c) => c.items.map((i) => i.bgImage));
-      expect(allImages).toHaveLength(97);
-      expect(new Set(allImages).size).toBe(97);
+      expect(allImages).toHaveLength(98);
+      expect(new Set(allImages).size).toBe(98);
     });
 
-    it('6 大分類皆各有且僅有唯一 1 筆 featured: true 主推作品，且全部 97 張劇照實體檔案皆存在於 public 目錄', () => {
+    it('6 大分類皆各有且僅有唯一 1 筆 featured: true 主推作品，且全部 98 張劇照實體檔案皆存在於 public 目錄', () => {
       const publicDir = path.resolve(process.cwd(), 'public');
 
       for (const cat of categories) {
@@ -166,7 +167,7 @@ describe('portfolio.js 最佳化邏輯測試', () => {
       const referencedSet = new Set(categories.flatMap((c) => c.items.map((i) => i.bgImage)));
       const orphanFiles = diskVfxFiles.filter((f) => !referencedSet.has(f));
       expect(orphanFiles).toEqual([]);
-      expect(diskVfxFiles).toHaveLength(97);
+      expect(diskVfxFiles).toHaveLength(98);
     });
 
     it('全部具連結之作品其 YouTube url 與顯式 videoId 必須 100% 一致，且所有外部網址皆通過白名單校驗', () => {

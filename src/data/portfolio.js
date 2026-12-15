@@ -27,11 +27,17 @@ export const categories = [
     "name": "食品與飲料",
     "items": [
       {
+        "name": "每朝双酵麥茶",
+        "bgImage": "/vfx/A/A-028.webp",
+        "url": "https://www.youtube.com/watch?v=X7SoM74Qbnk",
+        "imagePosition": "50% 100%",
+        "featured": true
+      },
+      {
         "name": "UCC",
         "bgImage": "/vfx/A/A-004.webp",
         "url": "https://www.youtube.com/watch?v=AuuxyMIutf8",
-        "imagePosition": "50% 82%",
-        "featured": true
+        "imagePosition": "50% 82%"
       },
       {
         "name": "Extra",

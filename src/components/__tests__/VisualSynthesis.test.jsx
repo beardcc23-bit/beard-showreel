@@ -11,10 +11,12 @@ describe('VisualSynthesis Component', () => {
 
     expect(screen.getByRole('heading', { level: 2, name: /advertising/i })).toBeInTheDocument();
 
-    // Extra 是 portrait Shorts 不應被選為主推，UCC 為食品與飲料分類指定的唯一 col-span-2（手機滿版、桌機 2x2）主推大圖
+    // Extra 是 portrait Shorts 不應被選為主推，每朝双酵麥茶為食品與飲料分類指定的唯一 col-span-2（手機滿版、桌機 2x2）主推大圖
     const portraitBtn = screen.getByRole('button', { name: /播放影片：Extra/i });
-    const featuredBtn = screen.getByRole('button', { name: /播放影片：UCC/i });
+    const featuredBtn = screen.getByRole('button', { name: /播放影片：每朝双酵麥茶/i });
+    const uccBtn = screen.getByRole('button', { name: /播放影片：UCC/i });
     expect(portraitBtn.className).not.toContain('col-span-2');
+    expect(uccBtn.className).not.toContain('col-span-2');
     expect(featuredBtn.className).toContain('col-span-2');
     expect(featuredBtn.className).toContain('lg:row-span-2');
     // 驗證手機版採 2 欄網格（首張滿版、其餘縮小一半兩欄並排）
@@ -45,9 +47,9 @@ describe('VisualSynthesis Component', () => {
 
     render(<VisualSynthesis onPlayVideo={handlePlayVideo} />);
 
-    // 點擊主推站內 YouTube 卡片（UCC），應帶入品牌名稱供 Modal 頂欄呈現
-    fireEvent.click(screen.getByRole('button', { name: /播放影片：UCC/i }));
-    expect(handlePlayVideo).toHaveBeenCalledWith('AuuxyMIutf8', false, undefined, null, 'UCC');
+    // 點擊主推站內 YouTube 卡片（每朝双酵麥茶），應帶入品牌名稱供 Modal 頂欄呈現
+    fireEvent.click(screen.getByRole('button', { name: /播放影片：每朝双酵麥茶/i }));
+    expect(handlePlayVideo).toHaveBeenCalledWith('X7SoM74Qbnk', false, undefined, null, '每朝双酵麥茶');
 
     // 無影片大牌劇照（Johnnie Walker）應為靜態展示（非 button），手機版隱藏（hidden md:flex）以節省版面，點擊不觸發燈箱
     const staticLabel = screen.getByText('Johnnie Walker');
@@ -56,7 +58,7 @@ describe('VisualSynthesis Component', () => {
     expect(staticCard).toHaveClass('hidden');
     expect(staticCard).toHaveClass('md:flex');
 
-    const interactiveCard = screen.getByRole('button', { name: /播放影片：UCC/i });
+    const interactiveCard = screen.getByRole('button', { name: /播放影片：每朝双酵麥茶/i });
     expect(interactiveCard).toHaveClass('flex');
     expect(interactiveCard).not.toHaveClass('hidden');
 
