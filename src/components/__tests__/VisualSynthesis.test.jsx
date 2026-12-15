@@ -96,9 +96,9 @@ describe('VisualSynthesis Component', () => {
       const nextBtn = screen.getByTestId('mobile-next-category-btn');
       expect(nextBtn).toHaveClass('optical-surface');
       expect(nextBtn).toHaveClass('col-start-2');
-      expect(nextBtn.textContent).toBe('3C與家電');
+      expect(nextBtn.textContent).toBe('交通工具');
 
-      // 1. 點擊「3C與家電」：僅將前景作品區透明淡出（不蓋全黑幕、完整保留背後光影），於 150ms 透明幀以 behavior: 'auto' 0ms 瞬切回頂並原地顯影
+      // 1. 點擊「交通工具」：僅將前景作品區透明淡出（不蓋全黑幕、完整保留背後光影），於 150ms 透明幀以 behavior: 'auto' 0ms 瞬切回頂並原地顯影
       const tabpanel = screen.getByRole('tabpanel');
       fireEvent.click(nextBtn);
       expect(screen.queryByTestId('vfx-dissolve-curtain')).toBeNull();
@@ -107,9 +107,9 @@ describe('VisualSynthesis Component', () => {
       act(() => {
         vi.advanceTimersByTime(160);
       });
-      expect(screen.getByRole('tab', { name: '3C與家電' })).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByRole('tab', { name: '交通工具' })).toHaveAttribute('aria-selected', 'true');
       expect(scrollToSpy).toHaveBeenLastCalledWith({ top: 1112, behavior: 'auto' });
-      expect(nextBtn.textContent).toBe('交通工具');
+      expect(nextBtn.textContent).toBe('生活與百貨');
 
       act(() => {
         vi.advanceTimersByTime(50);
@@ -137,18 +137,18 @@ describe('VisualSynthesis Component', () => {
     render(<VisualSynthesis onPlayVideo={vi.fn()} />);
 
     const foodTab = screen.getByRole('tab', { name: '食品與飲料' });
-    const techTab = screen.getByRole('tab', { name: '3C與家電' });
+    const vehicleTab = screen.getByRole('tab', { name: '交通工具' });
     const lastTab = screen.getByRole('tab', { name: categories[categories.length - 1].name });
 
     expect(foodTab).toHaveAttribute('tabIndex', '0');
-    expect(techTab).toHaveAttribute('tabIndex', '-1');
+    expect(vehicleTab).toHaveAttribute('tabIndex', '-1');
 
     fireEvent.keyDown(foodTab, { key: 'ArrowRight' });
-    expect(techTab).toHaveAttribute('aria-selected', 'true');
-    expect(techTab).toHaveAttribute('tabIndex', '0');
+    expect(vehicleTab).toHaveAttribute('aria-selected', 'true');
+    expect(vehicleTab).toHaveAttribute('tabIndex', '0');
     expect(foodTab).toHaveAttribute('tabIndex', '-1');
 
-    fireEvent.keyDown(techTab, { key: 'End' });
+    fireEvent.keyDown(vehicleTab, { key: 'End' });
     expect(lastTab).toHaveAttribute('aria-selected', 'true');
 
     fireEvent.keyDown(lastTab, { key: 'Home' });

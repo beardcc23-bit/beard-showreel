@@ -160,111 +160,6 @@ export const categories = [
     ]
   },
   {
-    "id": "tech",
-    "name": "3C與家電",
-    "items": [
-      {
-        "name": "Samsung Galaxy Tab S11 Ultra",
-        "bgImage": "/vfx/B/B-10.webp",
-        "url": "https://www.facebook.com/reel/1338163857656555",
-        "videoId": "1338163857656555",
-        "isFacebook": true,
-        "aspect": "portrait",
-        "featured": true
-      },
-      {
-        "name": "Tokuyo 按摩椅",
-        "bgImage": "/vfx/B/B-12.webp",
-        "url": "https://www.youtube.com/watch?v=_SENfBsNjgE"
-      },
-      {
-        "name": "Panasonic Viera 電視",
-        "bgImage": "/vfx/B/B-02.webp",
-        "url": "https://www.youtube.com/watch?v=J8IkANYZD3s"
-      },
-      {
-        "name": "Samsung Galaxy S22",
-        "bgImage": "/vfx/B/B-06.webp",
-        "url": "https://www.youtube.com/watch?v=UkSewV5ScR0"
-      },
-      {
-        "name": "Samsung Z Fold2 / Z Flip2",
-        "bgImage": "/vfx/B/B-07.webp",
-        "url": "https://www.facebook.com/watch/?v=1046986065709266",
-        "videoId": "1046986065709266",
-        "isFacebook": true
-      },
-      {
-        "name": "Panasonic 溫水洗淨便座",
-        "bgImage": "/vfx/B/B-01.webp",
-        "url": "https://www.youtube.com/watch?v=SMCldr-5kbg",
-        "imagePosition": "16% 50%"
-      },
-      {
-        "name": "Panasonic 蒸氣電熨斗",
-        "bgImage": "/vfx/B/B-03.webp",
-        "url": "https://www.facebook.com/watch/?v=844958797010401",
-        "videoId": "844958797010401",
-        "isFacebook": true,
-        "imagePosition": "15% 50%"
-      },
-      {
-        "name": "Panasonic W音波電動牙刷",
-        "bgImage": "/vfx/B/B-04.webp",
-        "url": "https://www.facebook.com/PanasonicBeautyTaiwan/videos/1352504146494183/",
-        "videoId": "1352504146494183",
-        "isFacebook": true
-      },
-      {
-        "name": "Panasonic 吸頂燈",
-        "bgImage": "/vfx/B/B-05.webp",
-        "url": "https://www.facebook.com/PanasonicTaiwan/videos/634112755292450/",
-        "videoId": "634112755292450",
-        "isFacebook": true
-      },
-      {
-        "name": "Panasonic 冷萃咖啡機",
-        "bgImage": "/vfx/B/B-05_coffee.webp",
-        "url": "https://www.facebook.com/PanasonicCooking/videos/1251224095275421/",
-        "videoId": "1251224095275421",
-        "isFacebook": true
-      },
-      {
-        "name": "Samsung Z Fold3 / Z Flip3",
-        "bgImage": "/vfx/B/B-08.webp",
-        "url": "https://www.facebook.com/watch/?v=558217842125093",
-        "videoId": "558217842125093",
-        "isFacebook": true,
-        "imagePosition": "50% 8%"
-      },
-      {
-        "name": "Samsung Z Fold4 / Z Flip4",
-        "bgImage": "/vfx/B/B-09.webp"
-      },
-      {
-        "name": "Sony Xperia",
-        "bgImage": "/vfx/B/B-11.webp"
-      },
-      {
-        "name": "三菱重工空調",
-        "bgImage": "/vfx/B/B-13.webp",
-        "url": "https://www.youtube.com/watch?v=fanfOOV80ok"
-      },
-      {
-        "name": "三菱電機",
-        "bgImage": "/vfx/B/B-14.webp",
-        "url": "https://www.facebook.com/watch/?v=824057254764949",
-        "videoId": "824057254764949",
-        "isFacebook": true
-      },
-      {
-        "name": "中華電信 企業形象影片",
-        "bgImage": "/vfx/B/B-15.webp",
-        "url": "https://www.instagram.com/reels/Cs-SBDQs9cN/"
-      }
-    ]
-  },
-  {
     "id": "vehicle",
     "name": "交通工具",
     "items": [
@@ -584,6 +479,111 @@ export const categories = [
         "name": "臺灣證券交易所",
         "bgImage": "/vfx/F/F-10_twse.webp",
         "imagePosition": "50% 16%"
+      }
+    ]
+  },
+  {
+    "id": "tech",
+    "name": "3C與家電",
+    "items": [
+      {
+        "name": "Samsung Galaxy Tab S11 Ultra",
+        "bgImage": "/vfx/B/B-10.webp",
+        "url": "https://www.facebook.com/reel/1338163857656555",
+        "videoId": "1338163857656555",
+        "isFacebook": true,
+        "aspect": "portrait",
+        "featured": true
+      },
+      {
+        "name": "Tokuyo 按摩椅",
+        "bgImage": "/vfx/B/B-12.webp",
+        "url": "https://www.youtube.com/watch?v=_SENfBsNjgE"
+      },
+      {
+        "name": "Panasonic Viera 電視",
+        "bgImage": "/vfx/B/B-02.webp",
+        "url": "https://www.youtube.com/watch?v=J8IkANYZD3s"
+      },
+      {
+        "name": "Samsung Galaxy S22",
+        "bgImage": "/vfx/B/B-06.webp",
+        "url": "https://www.youtube.com/watch?v=UkSewV5ScR0"
+      },
+      {
+        "name": "Samsung Z Fold2 / Z Flip2",
+        "bgImage": "/vfx/B/B-07.webp",
+        "url": "https://www.facebook.com/watch/?v=1046986065709266",
+        "videoId": "1046986065709266",
+        "isFacebook": true
+      },
+      {
+        "name": "Panasonic 溫水洗淨便座",
+        "bgImage": "/vfx/B/B-01.webp",
+        "url": "https://www.youtube.com/watch?v=SMCldr-5kbg",
+        "imagePosition": "16% 50%"
+      },
+      {
+        "name": "Panasonic 蒸氣電熨斗",
+        "bgImage": "/vfx/B/B-03.webp",
+        "url": "https://www.facebook.com/watch/?v=844958797010401",
+        "videoId": "844958797010401",
+        "isFacebook": true,
+        "imagePosition": "15% 50%"
+      },
+      {
+        "name": "Panasonic W音波電動牙刷",
+        "bgImage": "/vfx/B/B-04.webp",
+        "url": "https://www.facebook.com/PanasonicBeautyTaiwan/videos/1352504146494183/",
+        "videoId": "1352504146494183",
+        "isFacebook": true
+      },
+      {
+        "name": "Panasonic 吸頂燈",
+        "bgImage": "/vfx/B/B-05.webp",
+        "url": "https://www.facebook.com/PanasonicTaiwan/videos/634112755292450/",
+        "videoId": "634112755292450",
+        "isFacebook": true
+      },
+      {
+        "name": "Panasonic 冷萃咖啡機",
+        "bgImage": "/vfx/B/B-05_coffee.webp",
+        "url": "https://www.facebook.com/PanasonicCooking/videos/1251224095275421/",
+        "videoId": "1251224095275421",
+        "isFacebook": true
+      },
+      {
+        "name": "Samsung Z Fold3 / Z Flip3",
+        "bgImage": "/vfx/B/B-08.webp",
+        "url": "https://www.facebook.com/watch/?v=558217842125093",
+        "videoId": "558217842125093",
+        "isFacebook": true,
+        "imagePosition": "50% 8%"
+      },
+      {
+        "name": "Samsung Z Fold4 / Z Flip4",
+        "bgImage": "/vfx/B/B-09.webp"
+      },
+      {
+        "name": "Sony Xperia",
+        "bgImage": "/vfx/B/B-11.webp"
+      },
+      {
+        "name": "三菱重工空調",
+        "bgImage": "/vfx/B/B-13.webp",
+        "url": "https://www.youtube.com/watch?v=fanfOOV80ok"
+      },
+      {
+        "name": "三菱電機",
+        "bgImage": "/vfx/B/B-14.webp",
+        "url": "https://www.facebook.com/watch/?v=824057254764949",
+        "videoId": "824057254764949",
+        "isFacebook": true
+      },
+      {
+        "name": "中華電信 企業形象影片",
+        "bgImage": "/vfx/B/B-15.webp",
+        "url": "https://www.instagram.com/reels/Cs-SBDQs9cN/"
       }
     ]
   }

@@ -333,3 +333,5 @@
     - 待定：Introduction 第二、三段、Manifesto 引言金句與 `index.html` SEO 描述，仍在與使用者確認替代說法。
   - **「食品與飲料」分類主推大卡更新：`每朝双酵麥茶` 升任首位主推大卡、`UCC` 順延第二位（`A-028.webp`、`portfolio.js`、`portfolio.test.js`、`VisualSynthesis.test.jsx`）**：
     - 將 `每朝双酵麥茶`（`https://www.youtube.com/watch?v=X7SoM74Qbnk`）劇照頂部純米黃漸層平滑延展 `109px` 至 `1131×742` RGB WebP（`public/vfx/A/A-028.webp`），搭配 `imagePosition: "50% 100%"` 達成桌機 `2×2` 大卡與手機 `16:9` 滿版卡零切字且無接縫；原主推 `UCC` 移除 `featured` 順延至第二位，其餘作品依序遞延，全站作品總數更新為 `98` 筆並通過單元測試與雙視口 Chrome 實測。
+  - **調整作品六大分類順序（`portfolio.js`、`portfolio.test.js`、`VisualSynthesis.test.jsx`）**：
+    - 將 `3C與家電`（`tech`）移至分類陣列最尾端，全站分類順序調整為「食品與飲料 → 交通工具 → 生活與百貨 → 美妝與健康 → 金融與保險 → 3C與家電」；同步補齊分類順序斷言與鍵盤／行動端下一分類導覽測試，並於桌機（`1440×900`）與手機（`390×664`）Chrome 實測驗證分頁標籤與漢堡選單子面板順序與可視範圍。

@@ -68,6 +68,15 @@ describe('portfolio.js 最佳化邏輯測試', () => {
 
   describe('六大分類優先排序與完整性驗證', () => {
     it('各分類前排優先作品排序正確，且同品牌其餘支數置於後段', () => {
+      expect(categories.map((c) => c.id)).toEqual([
+        'food',
+        'vehicle',
+        'lifestyle',
+        'beauty',
+        'finance',
+        'tech',
+      ]);
+
       const getNames = (id, count) =>
         categories.find((c) => c.id === id).items.slice(0, count).map((i) => i.name);
 
