@@ -14,7 +14,7 @@ import RevealHeading from './common/RevealHeading';
 const loadedImageCache = new Set();
 const inflightImageCache = new Set();
 
-// 模組載入時一次性預先正規化 98 筆靜態作品、安全外部連結、主推排序與行動端可見索引（渲染期 0 次 URL 解析與迴圈計數）
+// 模組載入時一次性預先正規化 100 筆靜態作品、安全外部連結、主推排序與行動端可見索引（渲染期 0 次 URL 解析與迴圈計數）
 function buildOrderedCategoryItems(category) {
   const list = category.items.map((raw) => {
     const it = normalizeItem(raw);

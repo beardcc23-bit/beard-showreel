@@ -66,12 +66,9 @@ const lawCategories = [
     desc: '代言人的臉和身材要好看，但不能像塑膠。我用追蹤加逐格修飾處理膚質、輪廓和體態，盡量保留毛孔和皮膚原本的紋理。',
     params: [
       {
-        key: 'TKLAB',
+        key: 'Epop 輕鬆學英文',
         value: '修飾小 S 的膚質和臉部輪廓，保留真實感，另外擦掉手部和腿上的刺青。',
-        videoId: '1495921932163292',
-        isFacebook: true,
-        aspect: 'square',
-        url: 'https://www.facebook.com/TKLAB.tw/videos/1495921932163292',
+        videoId: 'wk0KW-rdQFs',
       },
       {
         key: 'LUX 髮的補給',

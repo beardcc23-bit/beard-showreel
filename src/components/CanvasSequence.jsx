@@ -496,7 +496,7 @@ export default function CanvasSequence({ containerRef, isModalOpen, onLoaded }) 
 
     const handleScrollOrResize = () => {
       const next = computeScrollProgress();
-      // Hero 已離屏且進度已收斂時早退：下方 98 筆作品捲動 0 次 rAF 喚醒、0 次 DOM 寫入
+      // Hero 已離屏且進度已收斂時早退：下方 100 筆作品捲動 0 次 rAF 喚醒、0 次 DOM 寫入
       if (
         Math.abs(next - targetProgressRef.current) < 0.0002 &&
         Math.abs(next - currentProgressRef.current) < 0.0002

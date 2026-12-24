@@ -35,4 +35,24 @@ describe('Manifesto 元件懸浮預覽與互動測試', () => {
     expect(Number(s2.style.zIndex)).toBeGreaterThan(Number(s1.style.zIndex));
     expect(Number(s3.style.zIndex)).toBeGreaterThan(Number(s2.style.zIndex));
   });
+
+  it('人物修膚與美體案例應顯示 Epop 輕鬆學英文（保留原描述）並於點擊時開啟站內 YouTube 播放器', () => {
+    const onPlayVideo = vi.fn();
+    render(<Manifesto onPlayVideo={onPlayVideo} />);
+
+    expect(screen.queryByText('TKLAB')).not.toBeInTheDocument();
+    expect(
+      screen.getByText('修飾小 S 的膚質和臉部輪廓，保留真實感，另外擦掉手部和腿上的刺青。')
+    ).toBeInTheDocument();
+
+    const epopBtn = screen.getByRole('button', { name: 'Epop 輕鬆學英文' });
+    fireEvent.click(epopBtn);
+    expect(onPlayVideo).toHaveBeenCalledWith(
+      'wk0KW-rdQFs',
+      undefined,
+      undefined,
+      undefined,
+      'Epop 輕鬆學英文'
+    );
+  });
 });

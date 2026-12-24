@@ -34,6 +34,11 @@ export const categories = [
         "featured": true
       },
       {
+        "name": "桂格極細純黑芝麻粉",
+        "bgImage": "/vfx/A/A-029.webp",
+        "url": "https://www.youtube.com/watch?v=DpnodN0pIpM"
+      },
+      {
         "name": "UCC",
         "bgImage": "/vfx/A/A-004.webp",
         "url": "https://www.youtube.com/watch?v=AuuxyMIutf8",
@@ -239,6 +244,11 @@ export const categories = [
         "bgImage": "/vfx/D/D-13.webp",
         "url": "https://www.youtube.com/watch?v=wZhogI5TPB8",
         "featured": true
+      },
+      {
+        "name": "Epop 輕鬆學英文",
+        "bgImage": "/vfx/D/D-19.webp",
+        "url": "https://www.youtube.com/watch?v=wk0KW-rdQFs"
       },
       {
         "name": "LaLaport 南港",

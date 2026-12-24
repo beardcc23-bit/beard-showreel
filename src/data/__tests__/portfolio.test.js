@@ -80,8 +80,9 @@ describe('portfolio.js 最佳化邏輯測試', () => {
       const getNames = (id, count) =>
         categories.find((c) => c.id === id).items.slice(0, count).map((i) => i.name);
 
-      expect(getNames('food', 8)).toEqual([
+      expect(getNames('food', 9)).toEqual([
         '每朝双酵麥茶',
+        '桂格極細純黑芝麻粉',
         'UCC',
         'Extra',
         '德克士炸雞',
@@ -104,8 +105,9 @@ describe('portfolio.js 最佳化邏輯測試', () => {
         'Gogoro EZZY',
         '長榮航空',
       ]);
-      expect(getNames('lifestyle', 5)).toEqual([
+      expect(getNames('lifestyle', 6)).toEqual([
         '新光三越 週年慶',
+        'Epop 輕鬆學英文',
         'LaLaport 南港',
         '錦鋐氣密窗',
         'HOLA 老相機篇',
@@ -114,8 +116,8 @@ describe('portfolio.js 最佳化邏輯測試', () => {
       // 確認生活百貨首位新光三越、HOLA、東和鋼鐵皆為原排序首支版本
       const lifestyleItems = categories.find((c) => c.id === 'lifestyle').items;
       expect(lifestyleItems[0].bgImage).toBe('/vfx/D/D-13.webp');
-      expect(lifestyleItems[3].bgImage).toBe('/vfx/D/D-03.webp');
-      expect(lifestyleItems[4].bgImage).toBe('/vfx/D/D-09.webp');
+      expect(lifestyleItems[4].bgImage).toBe('/vfx/D/D-03.webp');
+      expect(lifestyleItems[5].bgImage).toBe('/vfx/D/D-09.webp');
 
       expect(getNames('beauty', 5)).toEqual([
         '活沛多',
@@ -132,13 +134,13 @@ describe('portfolio.js 最佳化邏輯測試', () => {
         '台灣Pay 共榮生活圈',
       ]);
 
-      // 驗證全站 98 筆作品無遺漏、無重複 bgImage
+      // 驗證全站 100 筆作品無遺漏、無重複 bgImage
       const allImages = categories.flatMap((c) => c.items.map((i) => i.bgImage));
-      expect(allImages).toHaveLength(98);
-      expect(new Set(allImages).size).toBe(98);
+      expect(allImages).toHaveLength(100);
+      expect(new Set(allImages).size).toBe(100);
     });
 
-    it('6 大分類皆各有且僅有唯一 1 筆 featured: true 主推作品，且全部 98 張劇照實體檔案皆存在於 public 目錄', () => {
+    it('6 大分類皆各有且僅有唯一 1 筆 featured: true 主推作品，且全部 100 張劇照實體檔案皆存在於 public 目錄', () => {
       const publicDir = path.resolve(process.cwd(), 'public');
 
       for (const cat of categories) {
@@ -176,7 +178,7 @@ describe('portfolio.js 最佳化邏輯測試', () => {
       const referencedSet = new Set(categories.flatMap((c) => c.items.map((i) => i.bgImage)));
       const orphanFiles = diskVfxFiles.filter((f) => !referencedSet.has(f));
       expect(orphanFiles).toEqual([]);
-      expect(diskVfxFiles).toHaveLength(98);
+      expect(diskVfxFiles).toHaveLength(100);
     });
 
     it('全部具連結之作品其 YouTube url 與顯式 videoId 必須 100% 一致，且所有外部網址皆通過白名單校驗', () => {
