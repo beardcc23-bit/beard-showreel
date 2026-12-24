@@ -228,4 +228,18 @@ describe('FeedbackModal 右側滑出式回饋抽屜與資安防護測試', () =>
       expect(fetchSpy).toHaveBeenCalledTimes(1);
     });
   });
+
+  it('抽屜副標與輸入提示應維持交流回饋語氣，不得出現商務洽詢／職務邀約字樣', () => {
+    render(
+      <FeedbackModal
+        isOpen={true}
+        onClose={vi.fn()}
+        scriptUrl="https://script.google.com/macros/s/valid_id/exec"
+      />
+    );
+
+    expect(screen.getByText('歡迎聊聊影像、分享想法或留下任何回饋')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('請輸入想說的話或交流內容...')).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/專案合作|職務邀約|合作需求|職務資訊/);
+  });
 });

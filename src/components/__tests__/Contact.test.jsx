@@ -20,6 +20,10 @@ describe('Contact 元件 TDD 單元測試', () => {
     expect(emailEl).toBeInTheDocument();
     expect(emailEl).toHaveClass('text-lg', 'sm:text-xl', 'md:text-2xl', 'font-bold');
     expect(noteEl).toHaveClass('text-lg', 'sm:text-xl', 'md:text-2xl', 'font-bold');
+
+    // 文案語氣守門：維持純交流回饋語氣，禁止自行改為商務／求職洽詢腔
+    expect(screen.getByText('留下回饋，聊聊影像或交流想法')).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/專案合作|職務邀約/);
   });
 
   it('點擊 Email 按鈕時應該觸發複製剪貼簿並顯示成功訊息', async () => {

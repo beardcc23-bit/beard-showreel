@@ -146,7 +146,7 @@ export default function Contact() {
                   Leave a Note
                 </span>
                 <span className="block mt-2.5 text-xs sm:text-sm text-zinc-400 font-light tracking-wide group-hover:text-zinc-200 transition-colors">
-                  專案合作洽詢、職務邀約或影像交流
+                  留下回饋，聊聊影像或交流想法
                 </span>
               </span>
               <span className="w-10 h-10 shrink-0 border border-spectral-crimson/35 bg-spectral-crimson/[0.06] group-hover:border-spectral-crimson/80 group-hover:bg-spectral-crimson/15 flex items-center justify-center transition-colors duration-300">

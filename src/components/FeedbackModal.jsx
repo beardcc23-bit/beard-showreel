@@ -329,7 +329,7 @@ export default function FeedbackModal({ isOpen, onClose, scriptUrl }) {
                   傳送訊息
                 </h3>
                 <p className="text-xs text-zinc-400 mt-1.5 font-light">
-                  歡迎專案合作洽詢、職務邀約或交流想法
+                  歡迎聊聊影像、分享想法或留下任何回饋
                 </p>
               </div>
 
@@ -441,7 +441,7 @@ export default function FeedbackModal({ isOpen, onClose, scriptUrl }) {
                         handleSubmit(e);
                       }
                     }}
-                    placeholder="請輸入合作需求、職務資訊或想交流的內容..."
+                    placeholder="請輸入想說的話或交流內容..."
                     className="w-full bg-white/[0.04] border border-white/15 px-4 py-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:bg-white/[0.06] focus:border-spectral-crimson/85 focus:shadow-[inset_0_0_16px_rgba(235,74,46,0.08)] transition-[background-color,border-color,box-shadow] resize-none select-text"
                   />
                 </div>

@@ -335,3 +335,9 @@
     - 將 `每朝双酵麥茶`（`https://www.youtube.com/watch?v=X7SoM74Qbnk`）劇照頂部純米黃漸層平滑延展 `109px` 至 `1131×742` RGB WebP（`public/vfx/A/A-028.webp`），搭配 `imagePosition: "50% 100%"` 達成桌機 `2×2` 大卡與手機 `16:9` 滿版卡零切字且無接縫；原主推 `UCC` 移除 `featured` 順延至第二位，其餘作品依序遞延，全站作品總數更新為 `98` 筆並通過單元測試與雙視口 Chrome 實測。
   - **調整作品六大分類順序（`portfolio.js`、`portfolio.test.js`、`VisualSynthesis.test.jsx`）**：
     - 將 `3C與家電`（`tech`）移至分類陣列最尾端，全站分類順序調整為「食品與飲料 → 交通工具 → 生活與百貨 → 美妝與健康 → 金融與保險 → 3C與家電」；同步補齊分類順序斷言與鍵盤／行動端下一分類導覽測試，並於桌機（`1440×900`）與手機（`390×664`）Chrome 實測驗證分頁標籤與漢堡選單子面板順序與可視範圍。
+  - **新增「食品與飲料」作品：`桂格極細純黑芝麻粉`（`A-029.webp`、`portfolio.js`、`portfolio.test.js`）**：
+    - 新增 YouTube 影片 `https://www.youtube.com/watch?v=DpnodN0pIpM` 至「食品與飲料」分類第二位（排在 `每朝双酵麥茶` 後面、`UCC` 前面），劇照轉為 `789×439` WebP（`public/vfx/A/A-029.webp`，無需調整 `imagePosition`）；全站作品總數更新為 `99` 筆。
+  - **新增「生活與百貨」作品：`Epop 輕鬆學英文`（`D-19.webp`、`portfolio.js`、`portfolio.test.js`、`Manifesto.jsx`、`Manifesto.test.jsx`）**：
+    - 新增 YouTube 影片 `https://www.youtube.com/watch?v=wk0KW-rdQFs` 至「生活與百貨」分類第二位（排在 `新光三越 週年慶` 後面、`LaLaport 南港` 前面），劇照轉為 `780×439` WebP（`public/vfx/D/D-19.webp`，無需調整 `imagePosition`）；同步更新 `HOLA 老相機篇`、`東和鋼鐵 百分百足重篇` 斷言索引，並將 `Manifesto.jsx` 人物修膚與美體案例中的 `TKLAB` 替換為 `Epop 輕鬆學英文`（描述不變，改為站內 YouTube 播放；`portfolio.js` 美妝分類仍保留 `TKLAB`），全站作品總數更新為 `100` 筆。
+  - **聯絡區與抽屜文案調回純交流語氣（`Contact.jsx`、`FeedbackModal.jsx`、`AGENTS.md`、`Contact.test.jsx`、`FeedbackModal.test.jsx`）**：
+    - 移除「專案合作洽詢、職務邀約」商務字樣，將 `Leave a Note` 副標改為「留下回饋，聊聊影像或交流想法」，抽屜副標與輸入提示分別改為「歡迎聊聊影像、分享想法或留下任何回饋」與「請輸入想說的話或交流內容...」，標題與送出按鈕維持「傳送訊息」；並於 `.agents/AGENTS.md` 新增第 6 條「對外文案保護與語氣守門員」規範，同步在 `Contact.test.jsx` 與 `FeedbackModal.test.jsx` 加入防回歸語氣守門斷言。
