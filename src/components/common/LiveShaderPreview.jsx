@@ -115,7 +115,7 @@ void main() {
   float filmGrain = (hash(gl_FragCoord.xy + grainShift) + hash(gl_FragCoord.xy * 0.78 + grainShift.yx)) - 1.0;
   float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
   float grainMask = mix(0.3, 1.0, smoothstep(0.015, 0.18, luma));
-  color += filmGrain * 0.036 * grainMask;
+  color += filmGrain * 0.034 * grainMask;
 
   gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
 }
@@ -209,44 +209,87 @@ const LiveShaderPreview = React.memo(function LiveShaderPreview() {
       return undefined;
     }
 
-    const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SRC);
-    const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SRC);
-    const program = gl.createProgram();
-    if (!vs || !fs || !program) {
+    let vs = null;
+    let fs = null;
+    let program = null;
+    let buffer = null;
+    let uTime = null;
+    let uRes = null;
+    let uPtr = null;
+    let uCh = null;
+
+    const cleanupGl = () => {
+      try {
+        if (buffer) gl.deleteBuffer(buffer);
+        if (program) gl.deleteProgram(program);
+        if (vs) gl.deleteShader(vs);
+        if (fs) gl.deleteShader(fs);
+      } catch {
+        // 忽略 Context Lost 期間的釋放例外
+      }
+      buffer = null;
+      program = null;
+      vs = null;
+      fs = null;
+    };
+
+    const setupPipeline = () => {
+      cleanupGl();
+      vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SRC);
+      fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SRC);
+      program = gl.createProgram();
+      if (!vs || !fs || !program) {
+        cleanupGl();
+        return false;
+      }
+
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        cleanupGl();
+        return false;
+      }
+
+      buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      // 3 頂點全螢幕三角形，消除 6 頂點雙三角形對角線 2x2 Quad Overdraw
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 3, -1, -1, 3]),
+        gl.STATIC_DRAW
+      );
+
+      const posLoc = gl.getAttribLocation(program, 'a_position');
+      uTime = gl.getUniformLocation(program, 'u_time');
+      uRes = gl.getUniformLocation(program, 'u_resolution');
+      uPtr = gl.getUniformLocation(program, 'u_pointer');
+      uCh = gl.getUniformLocation(program, 'u_channels');
+
+      gl.useProgram(program);
+      gl.enableVertexAttribArray(posLoc);
+      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+      return true;
+    };
+
+    if (!setupPipeline()) {
       setWebglReady(false);
       return undefined;
     }
-
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      setWebglReady(false);
-      return undefined;
-    }
-
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
-      gl.STATIC_DRAW
-    );
-
-    const posLoc = gl.getAttribLocation(program, 'a_position');
-    const uTime = gl.getUniformLocation(program, 'u_time');
-    const uRes = gl.getUniformLocation(program, 'u_resolution');
-    const uPtr = gl.getUniformLocation(program, 'u_pointer');
-    const uCh = gl.getUniformLocation(program, 'u_channels');
-
-    // 一次性綁定靜態頂點緩衝與著色器程式，省去每幀重複狀態切換
-    gl.useProgram(program);
-    gl.enableVertexAttribArray(posLoc);
-    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
 
     let rafId = null;
+    let settledTimerId = null;
     let isVisible = true;
+    let isModalLocked = document.body.classList.contains('modal-open');
     const startAt = performance.now();
+    let lastActiveAt = startAt;
+
+    const clearSettledTimer = () => {
+      if (settledTimerId !== null) {
+        window.clearTimeout(settledTimerId);
+        settledTimerId = null;
+      }
+    };
 
     // 僅在 ResizeObserver 觸發時更新畫布尺寸，消除每幀 getBoundingClientRect 造成的強制同步重排
     const syncSize = () => {
@@ -270,6 +313,7 @@ const LiveShaderPreview = React.memo(function LiveShaderPreview() {
     syncSize();
 
     const drawScene = (elapsedSec) => {
+      if (!program || !buffer) return;
       const p = pointerRef.current;
       p.x += (p.targetX - p.x) * 0.08;
       p.y += (p.targetY - p.y) * 0.08;
@@ -278,11 +322,16 @@ const LiveShaderPreview = React.memo(function LiveShaderPreview() {
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform2f(uPtr, p.x, p.y);
       gl.uniform3f(uCh, channelsRef.current.r, channelsRef.current.m, channelsRef.current.c);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
     drawOnceRef.current = () => {
-      drawScene(2.4);
+      if (prefersReduced) {
+        drawScene(2.4);
+      } else {
+        lastActiveAt = performance.now();
+        startLoop();
+      }
     };
 
     const ro =
@@ -299,26 +348,46 @@ const LiveShaderPreview = React.memo(function LiveShaderPreview() {
       return () => {
         drawOnceRef.current = null;
         ro?.disconnect();
-        gl.deleteBuffer(buffer);
-        gl.deleteProgram(program);
-        gl.deleteShader(vs);
-        gl.deleteShader(fs);
+        cleanupGl();
       };
     }
 
     function renderFrame(now) {
-      if (!isVisible || document.hidden) {
+      if (!isVisible || document.hidden || isModalLocked) {
         rafId = null;
         return;
       }
       drawScene((now - startAt) / 1000);
-      rafId = window.requestAnimationFrame(renderFrame);
-    }
 
-    const startLoop = () => {
-      if (rafId === null && isVisible && !document.hidden) {
+      const p = pointerRef.current;
+      const ptrSettled =
+        Math.abs(p.targetX - p.x) < 0.002 && Math.abs(p.targetY - p.y) < 0.002;
+      const isIdle = ptrSettled && now - lastActiveAt > 2200;
+
+      // 無游標牽引互動滿 2.2s 後自動以 setTimeout 降頻至 ~12fps（貼合底片顆粒幀率，與主背景同屏時省下 80% 雙畫布 GPU 功耗，絕不在 rAF 內空轉跳幀）
+      if (isIdle) {
+        rafId = null;
+        settledTimerId = window.setTimeout(() => {
+          settledTimerId = null;
+          if (rafId === null && isVisible && !document.hidden && !isModalLocked) {
+            rafId = window.requestAnimationFrame(renderFrame);
+          }
+        }, 83);
+      } else {
         rafId = window.requestAnimationFrame(renderFrame);
       }
+    }
+
+    function startLoop() {
+      clearSettledTimer();
+      if (rafId === null && isVisible && !document.hidden && !isModalLocked) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      }
+    }
+
+    pointerRef.current.wake = () => {
+      lastActiveAt = performance.now();
+      startLoop();
     };
 
     let io = null;
@@ -327,42 +396,73 @@ const LiveShaderPreview = React.memo(function LiveShaderPreview() {
         (entries) => {
           isVisible = entries.some((entry) => entry.isIntersecting);
           if (isVisible) startLoop();
+          else clearSettledTimer();
         },
         { rootMargin: '100px 0px' }
       );
       io.observe(container);
     }
 
+    const bodyObserver = new MutationObserver(() => {
+      isModalLocked = document.body.classList.contains('modal-open');
+      if (isModalLocked) {
+        clearSettledTimer();
+      } else {
+        startLoop();
+      }
+    });
+    bodyObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
     const handleVis = () => {
-      if (!document.hidden) startLoop();
+      if (document.hidden) {
+        clearSettledTimer();
+      } else {
+        lastActiveAt = performance.now();
+        startLoop();
+      }
     };
     const handleContextLost = (e) => {
       e.preventDefault();
+      clearSettledTimer();
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
       }
+      program = null;
+      buffer = null;
       setWebglReady(false);
     };
+    const handleContextRestored = () => {
+      if (setupPipeline()) {
+        syncSize();
+        setWebglReady(true);
+        lastActiveAt = performance.now();
+        startLoop();
+      }
+    };
     canvas.addEventListener('webglcontextlost', handleContextLost);
+    canvas.addEventListener('webglcontextrestored', handleContextRestored);
     document.addEventListener('visibilitychange', handleVis);
     startLoop();
 
     return () => {
       drawOnceRef.current = null;
+      pointerRef.current.wake = null;
+      clearSettledTimer();
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       io?.disconnect();
       ro?.disconnect();
+      bodyObserver.disconnect();
       canvas.removeEventListener('webglcontextlost', handleContextLost);
+      canvas.removeEventListener('webglcontextrestored', handleContextRestored);
       document.removeEventListener('visibilitychange', handleVis);
-      gl.deleteBuffer(buffer);
-      gl.deleteProgram(program);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
+      cleanupGl();
     };
   }, [shouldInit, prefersReduced]);
 
+  // 行動觸控端滑動經過畫布時直接略過，杜絕滾動熱路徑觸發 getBoundingClientRect 同步重排與誤拉光束
   const handlePointerEnter = (e) => {
+    if (e.pointerType === 'touch') return;
     const rect = e.currentTarget.getBoundingClientRect();
     rectRef.current = {
       left: rect.left,
@@ -370,17 +470,22 @@ const LiveShaderPreview = React.memo(function LiveShaderPreview() {
       width: Math.max(1, rect.width),
       height: Math.max(1, rect.height),
     };
+    pointerRef.current.wake?.();
   };
 
   const handlePointerMove = (e) => {
+    if (e.pointerType === 'touch') return;
     const { left, top, width, height } = rectRef.current;
     pointerRef.current.targetX = Math.max(0, Math.min(1, (e.clientX - left) / width));
     pointerRef.current.targetY = Math.max(0, Math.min(1, 1 - (e.clientY - top) / height));
+    pointerRef.current.wake?.();
   };
 
-  const handlePointerLeave = () => {
+  const handlePointerLeave = (e) => {
+    if (e.pointerType === 'touch') return;
     pointerRef.current.targetX = 0.42;
     pointerRef.current.targetY = 0.38;
+    pointerRef.current.wake?.();
   };
 
   const toggleChannel = (key) => {

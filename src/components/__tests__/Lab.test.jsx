@@ -41,6 +41,13 @@ describe('Lab 實驗室區塊互動、數據與實體素材守門測試', () => 
     expect(crimsonToggle).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(crimsonToggle);
     expect(crimsonToggle).toHaveAttribute('aria-pressed', 'false');
+
+    // 行動觸控滑動經過畫布時應直接略過，不觸發 getBoundingClientRect 強制同步重排
+    const shaderBox = crimsonToggle.closest('div')?.parentElement;
+    const rectSpy = vi.spyOn(shaderBox, 'getBoundingClientRect');
+    fireEvent.pointerEnter(shaderBox, { pointerType: 'touch', clientX: 40, clientY: 50 });
+    fireEvent.pointerMove(shaderBox, { pointerType: 'touch', clientX: 60, clientY: 80 });
+    expect(rectSpy).not.toHaveBeenCalled();
   });
 
   it('3D 影片卡應在手機／觸控版顯示點擊切換提示，並支援桌機滑鼠懸停預覽與點擊鎖定／解除鎖定成品畫面', () => {

@@ -569,9 +569,11 @@ body.is-scrolling .optical-surface {
 .section-offscreen .optical-blob-warm,
 .section-offscreen .optical-blob-cool,
 .section-offscreen .spectral-flow-line::after,
+.section-offscreen .animate-bounce,
 body.modal-open .optical-blob-warm,
 body.modal-open .optical-blob-cool,
-body.modal-open .spectral-flow-line::after {
+body.modal-open .spectral-flow-line::after,
+body.modal-open .animate-bounce {
   animation-play-state: paused !important;
 }
 

@@ -30,10 +30,15 @@ class MockResizeObserver {
 global.ResizeObserver = MockResizeObserver;
 window.ResizeObserver = MockResizeObserver;
 
-// 模擬 HTMLMediaElement.prototype.load、window.scrollTo 與 HTMLCanvasElement.prototype.getContext（消除 jsdom 未實作洗版警告）
+// 模擬 HTMLMediaElement、window.scrollTo、Canvas getContext 與根容器相對定位（對齊 index.css html { position: relative }，清零測試噪音）
+if (typeof document !== 'undefined') {
+  document.documentElement.style.position = 'relative';
+}
 if (typeof window !== 'undefined') {
   if (window.HTMLMediaElement) {
     window.HTMLMediaElement.prototype.load = () => {};
+    window.HTMLMediaElement.prototype.play = () => Promise.resolve();
+    window.HTMLMediaElement.prototype.pause = () => {};
   }
   window.scrollTo = () => {};
   if (window.HTMLCanvasElement) {

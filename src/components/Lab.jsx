@@ -300,7 +300,7 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
       onClick={handleClick}
-      className={`group relative w-full text-left flex flex-col border bg-[#05070C] transition-colors duration-300 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-spectral-crimson ${
+      className={`group relative w-full text-left flex flex-col border bg-[#05070C] transition-colors duration-300 cursor-pointer touch-manipulation focus:outline-none focus-visible:ring-1 focus-visible:ring-spectral-crimson ${
         pinned ? 'border-spectral-crimson/60' : 'border-white/[0.14] hover:border-white/[0.32]'
       }`}
     >
@@ -313,7 +313,7 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
           muted
           loop
           playsInline
-          preload="auto"
+          preload="metadata"
           className="w-full h-full object-cover"
         />
         <video
