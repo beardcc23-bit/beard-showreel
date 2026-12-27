@@ -17,7 +17,7 @@ export default {
       fontFamily: {
         display: ['"Montserrat"', '"Noto Sans TC"', 'sans-serif'],
         sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        mono: ['"JetBrains Mono"', '"Noto Sans TC"', 'monospace'],
       },
     },
   },

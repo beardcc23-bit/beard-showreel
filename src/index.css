@@ -82,7 +82,7 @@ body {
 }
 
 .mono {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'JetBrains Mono', 'Noto Sans TC', monospace;
 }
 
 .font-display {

@@ -37,14 +37,18 @@ describe('Lab 實驗室區塊互動、數據與實體素材守門測試', () => 
     ).toBeInTheDocument();
     expect(screen.getByText('收錄作品分類分布')).toBeInTheDocument();
 
-    const crimsonToggle = screen.getByRole('button', { name: 'colCrimson' });
+    const crimsonToggle = screen.getByRole('button', { name: 'Crimson' });
     expect(crimsonToggle).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(crimsonToggle);
     expect(crimsonToggle).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('3D 影片卡應支援桌機滑鼠懸停預覽成品、移開恢復 3D 環境，以及點擊鎖定與解除鎖定成品畫面', () => {
+  it('3D 影片卡應在手機／觸控版顯示點擊切換提示，並支援桌機滑鼠懸停預覽與點擊鎖定／解除鎖定成品畫面', () => {
     render(<Lab />);
+
+    const touchHint = screen.getByTestId('lab-3d-touch-hint');
+    expect(touchHint).toHaveTextContent('點擊畫面可切換 3D 環境與成品');
+    expect(touchHint.className).toContain('[@media(min-width:768px)_and_(hover:hover)]:hidden');
 
     const card01 = screen.getByRole('button', { name: /3D 與成品對照 01/i });
     expect(card01).toHaveAttribute('aria-pressed', 'false');

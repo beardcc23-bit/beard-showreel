@@ -122,9 +122,9 @@ void main() {
 `;
 
 const CHANNEL_DEFS = [
-  { key: 'r', label: 'colCrimson', dotClass: 'bg-[#EB4A2E]' },
-  { key: 'm', label: 'colMagenta', dotClass: 'bg-[#D0346C]' },
-  { key: 'c', label: 'colCyan', dotClass: 'bg-[#1276B8]' },
+  { key: 'r', label: 'Crimson', dotClass: 'bg-[#EB4A2E]' },
+  { key: 'm', label: 'Magenta', dotClass: 'bg-[#D0346C]' },
+  { key: 'c', label: 'Cyan', dotClass: 'bg-[#1276B8]' },
 ];
 
 function compileShader(gl, type, source) {
@@ -410,10 +410,10 @@ const LiveShaderPreview = React.memo(function LiveShaderPreview() {
 
       {/* 頂部操作提示 */}
       <div className="relative z-10 flex items-center justify-end px-3.5 py-2.5 pointer-events-none">
-        <span className="mono text-[10px] text-zinc-400 hidden sm:inline">移動游標可牽引光束</span>
+        <span className="text-xs text-zinc-400 tracking-wide hidden sm:inline">移動游標可牽引光束</span>
       </div>
 
-      {/* 底部三色光譜通道開關（對應左側 colCrimson / colMagenta / colCyan） */}
+      {/* 底部三色光譜通道開關（Crimson / Magenta / Cyan） */}
       <div className="relative z-10 flex flex-wrap items-center gap-1.5 px-3.5 py-2.5 bg-gradient-to-t from-black/75 via-black/35 to-transparent">
         {CHANNEL_DEFS.map((ch) => {
           const active = channels[ch.key];
@@ -423,7 +423,7 @@ const LiveShaderPreview = React.memo(function LiveShaderPreview() {
               type="button"
               onClick={() => toggleChannel(ch.key)}
               aria-pressed={active}
-              className={`inline-flex items-center gap-1.5 px-2 py-1 mono text-[10px] border transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-spectral-crimson ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 mono text-[11px] sm:text-xs border transition-colors cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-spectral-crimson ${
                 active
                   ? 'border-white/25 bg-black/60 text-zinc-100'
                   : 'border-white/10 bg-black/30 text-zinc-500 line-through'

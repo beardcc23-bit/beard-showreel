@@ -79,7 +79,7 @@ export default function Contact() {
       <div className="max-w-7xl mx-auto relative z-10">
         {/* 左對齊標頭（移除寬度限制以固定單排呈現） */}
         <div className="mb-12 md:mb-16">
-          <RevealHeading className="font-display text-[clamp(1.75rem,6.5vw,5.5rem)] whitespace-nowrap font-extrabold uppercase tracking-[-0.035em] leading-[0.94] text-title-white">
+          <RevealHeading className="font-display text-[clamp(1.8rem,6.8vw,5.8rem)] whitespace-nowrap font-extrabold uppercase leading-[0.92] tracking-[-0.035em] text-title-white">
             Let&apos;s Connect<span className="text-spectral-crimson">.</span>
           </RevealHeading>
         </div>

@@ -36,9 +36,9 @@ const lawCategories = [
   {
     id: '02',
     subtitle: '綠幕去背合成',
-    ambientGlow: 'radial-gradient(circle at 88% 12%, rgba(208, 52, 108, 0.17) 0%, transparent 62%)',
-    quoteBorderClass: 'border-[#D0346C]/70',
-    watermarkClass: 'text-[#D0346C]/[0.08]',
+    ambientGlow: 'radial-gradient(circle at 88% 12%, rgba(114, 88, 178, 0.18) 0%, transparent 62%)',
+    quoteBorderClass: 'border-[#785FB8]/75',
+    watermarkClass: 'text-[#7E66BC]/[0.09]',
     stickyTop: 'top-[92px] md:top-32',
     quote: '「去背切得再乾淨，光不對，一眼就假。」',
     desc: '最花時間的是髮絲、半透明邊緣、綠色反光，還有人和背景之間的光要對上。這些沒處理好，觀眾說不出哪裡怪，但就是覺得假。',
@@ -208,9 +208,9 @@ export default function Manifesto({ onPlayVideo }) {
         {/* 左欄 Sticky 釘選宣言 × 右欄 Sticky-Stack 三層光譜大卡 */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* 左側：Sticky 宣言主文（收斂間距與 top，確保 13/14 吋筆電視窗也能同屏完整看見底部金句） */}
-          <div className="md:col-span-5 md:sticky md:top-24 space-y-5 lg:space-y-6 text-zinc-300 text-sm md:text-[15.5px] leading-[1.85] font-light">
-            <p>
-              台灣廣告圈把這個位置叫 <span className="text-white font-normal">D1 (VFX Artist)</span>。片子拍完、剪好、調完光，會來到我這裡用{' '}
+          <div className="md:col-span-5 md:sticky md:top-24 space-y-5 lg:space-y-6 text-zinc-300 text-sm sm:text-[15px] md:text-[15.5px] leading-[1.85] font-light">
+            <p className="text-white">
+              台灣廣告圈把這個位置叫 <span className="font-medium">D1 (VFX Artist)</span>。片子拍完、剪好、調完光，會來到我這裡用{' '}
               <button
                 type="button"
                 aria-label="檢視 Autodesk Flame 實際專案 Batch 節點介面"
@@ -238,7 +238,7 @@ export default function Manifesto({ onPlayVideo }) {
                 <ArrowUpRight size={13} className="text-spectral-crimson transition-transform duration-300 group-hover/flame:translate-x-0.5 group-hover/flame:-translate-y-0.5" />
                 <span className="absolute bottom-0 left-0 w-full h-[1.5px] spectral-underline" />
               </button>{' '}
-              做 Online：修膚、修穿幫、綠幕去背、3D 物件與商品合成、上字幕，最後輸出 <span className="text-white font-normal">SC 播帶</span>交片。
+              做 Online：修膚、修穿幫、綠幕去背、3D 物件與商品合成、上字幕，最後輸出 <span className="font-medium">SC 播帶</span>交片。
             </p>
 
             <ScrubText text="最後看片時，導演、代理商和客戶就坐在我身後，邊看邊給意見。客戶看品牌、代理商看訊息、導演看畫面，我得當場聽懂、當場改，把三方的意見收斂成一個版本。" />

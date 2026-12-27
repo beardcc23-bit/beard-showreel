@@ -32,7 +32,7 @@ const StatTile = React.memo(function StatTile({ value, isNumber, unit, label, tr
   return (
     <div className="p-5 sm:p-6 flex flex-col gap-2">
       <div className="flex items-baseline gap-1">
-        <span className="font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-title-white tabular-nums">
+        <span className="font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-none text-title-white tabular-nums">
           {isNumber ? <AnimatedCounter value={value} trigger={trigger} duration={1.15} /> : value}
         </span>
         {unit && <span className="text-xs text-zinc-400">{unit}</span>}
@@ -61,7 +61,7 @@ const MonthlyCommitChart = React.memo(function MonthlyCommitChart({ prefersReduc
       >
         {monthlyCommits.map((d, idx) => (
           <div key={d.month} className="flex-1 h-full flex flex-col justify-end items-center gap-1.5">
-            <span className="text-[10px] sm:text-xs text-zinc-300 tabular-nums">
+            <span className="mono text-[10px] sm:text-xs text-zinc-300 tabular-nums">
               <AnimatedCounter value={d.count} trigger={inView} duration={0.95 + idx * 0.06} />
             </span>
             <m.div
@@ -118,7 +118,7 @@ const CategoryDistributionChart = React.memo(function CategoryDistributionChart(
                 className="h-full bg-gradient-to-r from-[#FF8A4C]/90 via-spectral-crimson/90 to-[#D0346C]/85"
               />
             </div>
-            <span className="text-xs text-zinc-400 tabular-nums text-right">
+            <span className="mono text-xs text-zinc-400 tabular-nums text-right">
               <AnimatedCounter value={cat.items.length} trigger={inView} duration={0.9 + idx * 0.05} />
             </span>
           </li>
@@ -242,12 +242,12 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
     };
   }, [hasLoadedSrc, syncPlayback]);
 
-  // src 懶掛載完成且卡片已在可見範圍時，自動啟動當前軌道播放
+  // src 懶掛載完成（含手機版首次點擊掛載成品影片 src）且卡片已在可見範圍時，自動啟動當前軌道播放
   useEffect(() => {
     if (hasLoadedSrc && isVisibleRef.current) {
       syncPlayback(showFinalRef.current, true);
     }
-  }, [hasLoadedSrc, syncPlayback]);
+  }, [hasLoadedSrc, shouldLoadFinalSrc, syncPlayback]);
 
   const activateFinal = () => {
     setShouldLoadFinalSrc(true);
@@ -324,6 +324,11 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
           loop
           playsInline
           preload="metadata"
+          onLoadedData={() => {
+            if (showFinalRef.current && isVisibleRef.current && !prefersReduced) {
+              safePlay(finalVideoRef.current);
+            }
+          }}
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ease-out ${
             showFinal ? 'opacity-100' : 'opacity-0'
           }`}
@@ -338,7 +343,7 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
 
       {/* 下方暗房狀態欄（零遮擋影片內的 Logo 與文字） */}
       <div className="w-full border-t border-white/[0.12] px-3.5 py-2.5 flex items-center justify-between bg-[#0B0F18]/90 pointer-events-none">
-        <span className="inline-flex items-center gap-2 mono text-[11px] tracking-wider">
+        <span className="inline-flex items-center gap-2 mono text-[11px] sm:text-xs tracking-wider">
           <span
             className={`w-1.5 h-1.5 rounded-full transition-colors duration-200 ${
               showFinal
@@ -350,7 +355,7 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
             {showFinal ? '成品畫面' : 'BLENDER 3D · 模型環境'}
           </span>
         </span>
-        <span className="mono text-[11px] text-zinc-500">{item.id}</span>
+        <span className="mono text-[11px] sm:text-xs text-zinc-500 tabular-nums">{item.id}</span>
       </div>
     </button>
   );
@@ -388,7 +393,7 @@ export default function Lab() {
             <div className="relative z-10 flex flex-col gap-10">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
                 <div className="lg:col-span-5">
-                  <h3 className="text-2xl sm:text-3xl font-semibold text-title-white tracking-tight mb-2.5">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-title-white tracking-tight mb-2.5">
                     這個網站
                   </h3>
                   <p className="text-sm sm:text-[15px] text-zinc-100 font-normal">
@@ -449,10 +454,23 @@ export default function Lab() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-                {lab3dShowcases.map((item) => (
-                  <ShowcaseVideoCard key={item.id} item={item} prefersReduced={prefersReduced} />
-                ))}
+              <div className="flex flex-col gap-3">
+                <p
+                  data-testid="lab-3d-touch-hint"
+                  className="flex [@media(min-width:768px)_and_(hover:hover)]:hidden items-center gap-2 text-xs sm:text-sm text-zinc-300 font-medium tracking-wide"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="w-1.5 h-1.5 rounded-full bg-spectral-crimson shadow-[0_0_8px_rgba(235,74,46,0.85)] shrink-0"
+                  />
+                  <span>點擊畫面可切換 3D 環境與成品</span>
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                  {lab3dShowcases.map((item) => (
+                    <ShowcaseVideoCard key={item.id} item={item} prefersReduced={prefersReduced} />
+                  ))}
+                </div>
               </div>
             </div>
           </RefractionCard>
