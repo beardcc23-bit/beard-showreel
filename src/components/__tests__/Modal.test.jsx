@@ -47,7 +47,7 @@ describe('Modal 影音與圖片燈箱單元測試', () => {
         isOpen={true}
         onClose={vi.fn()}
         type="video"
-        data={{ videoId: 'n4qMRlAlqjg', title: '2026 SHOWREEL', isFacebook: false }}
+        data={{ videoId: 'iYMghAzYzSc', title: '2026 SHOWREEL', isFacebook: false }}
       />
     );
 

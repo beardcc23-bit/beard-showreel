@@ -341,3 +341,5 @@
     - 新增 YouTube 影片 `https://www.youtube.com/watch?v=wk0KW-rdQFs` 至「生活與百貨」分類第二位（排在 `新光三越 週年慶` 後面、`LaLaport 南港` 前面），劇照轉為 `780×439` WebP（`public/vfx/D/D-19.webp`，無需調整 `imagePosition`）；同步更新 `HOLA 老相機篇`、`東和鋼鐵 百分百足重篇` 斷言索引，並將 `Manifesto.jsx` 人物修膚與美體案例中的 `TKLAB` 替換為 `Epop 輕鬆學英文`（描述不變，改為站內 YouTube 播放；`portfolio.js` 美妝分類仍保留 `TKLAB`），全站作品總數更新為 `100` 筆。
   - **聯絡區與抽屜文案調回純交流語氣（`Contact.jsx`、`FeedbackModal.jsx`、`AGENTS.md`、`Contact.test.jsx`、`FeedbackModal.test.jsx`）**：
     - 移除「專案合作洽詢、職務邀約」商務字樣，將 `Leave a Note` 副標改為「留下回饋，聊聊影像或交流想法」，抽屜副標與輸入提示分別改為「歡迎聊聊影像、分享想法或留下任何回饋」與「請輸入想說的話或交流內容...」，標題與送出按鈕維持「傳送訊息」；並於 `.agents/AGENTS.md` 新增第 6 條「對外文案保護與語氣守門員」規範，同步在 `Contact.test.jsx` 與 `FeedbackModal.test.jsx` 加入防回歸語氣守門斷言。
+  - **更新 2026 SHOWREEL 影片連結（`siteConfig.js`、`index.html`、`Introduction.test.jsx`、`Modal.test.jsx`）**：
+    - 將 `SHOWREEL_2026_VIDEO_ID` 由 `n4qMRlAlqjg` 更新為 `iYMghAzYzSc`（`https://youtu.be/iYMghAzYzSc`，oEmbed 驗證可正常嵌入），同步更新 `index.html` JSON-LD `VideoObject.embedUrl` 與相關單元測試斷言（28 個測試檔 / 88 項測試全數通過、`vite build` 打包成功）。
