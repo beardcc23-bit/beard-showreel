@@ -20,9 +20,9 @@ describe('ExperienceTimeline 元件單元測試', () => {
   it('應該完整且依序渲染精確的學經歷項目、職稱與年份', () => {
     render(<ExperienceTimeline />);
 
-    // 遇見未來影像創作有限公司 D1特效合成
+    // 遇見未來影像創作有限公司 後期特效
     expect(screen.getByText('遇見未來影像創作有限公司')).toBeInTheDocument();
-    expect(screen.getByText('D1特效合成')).toBeInTheDocument();
+    expect(screen.getByText('後期特效')).toBeInTheDocument();
     expect(screen.getByText('2012 - 至今')).toBeInTheDocument();
 
     // 陸軍裝甲第584旅 戰車駕駛兵

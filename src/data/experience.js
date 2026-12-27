@@ -34,7 +34,7 @@ export const careerHistory = [
   {
     period: '2012 - 至今',
     title: '遇見未來影像創作有限公司',
-    role: 'D1特效合成',
+    role: '後期特效',
     highlight: true
   },
   {

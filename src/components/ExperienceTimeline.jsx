@@ -51,7 +51,7 @@ export default function ExperienceTimeline() {
             {item.role && (
               <span
                 className={`text-xs sm:text-sm sm:col-span-4 sm:text-right font-light transition-colors duration-300 ${
-                  item.highlight ? 'text-spectral-crimson font-normal' : 'text-zinc-400 group-hover:text-zinc-200'
+                  item.highlight ? 'text-white font-normal' : 'text-zinc-400 group-hover:text-zinc-200'
                 }`}
               >
                 {item.role}

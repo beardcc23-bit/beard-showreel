@@ -71,8 +71,9 @@ export default function Introduction({ onPlayVideo }) {
 
             <div className="text-zinc-300 text-sm sm:text-base md:text-[17px] font-light leading-[1.9] tracking-wide space-y-6 max-w-[62ch]">
               <ScrubText text="一縷煙的方向、一道反光的角度、一塊皮膚的紋理，我大部分的工作時間，都花在這些小地方。" />
-              <ScrubText text="最極致的合成特效，往往不著痕跡。在長期與頂級品牌合作的洗禮下，我立足於感性與理性之間 —— 精準收攏導演天馬行空的想像，在有限時程內交付無可挑剔的商業影片。" />
-              <ScrubText text="我習慣將這份對細節的敏銳，投射在螢幕彼端，那雙尋找解答也渴望被美感觸動的眼睛。不論是追求極致視覺的宏大敘事，還是需要嚴謹邏輯的商業落地。在光影與像素之間，創造下一個讓人駐足的瞬間。" />
+              <ScrubText text="十幾年下來，我做的不只有合成。剪接、調光、特效，我都在同一條線上處理，所以很清楚一個鏡頭改了之後，整支片會跟著變成什麼樣子：節奏會不會斷、色調會不會跳、觀眾的視線會被帶到哪裡。" />
+              <ScrubText text="我最常被肯定的不是技術，而是聽得懂。客戶在意品牌、導演在意畫面、代理商在意訊息有沒有講清楚。我的工作是把每一方的話聽進去，找出大家真正卡住的地方，交出一個大家都點頭的版本。" />
+              <ScrubText text="從一杯飲料的水珠、一台車的反光，到一個代言人的笑容，我處理過三百多支廣告。每支片的時程都很緊，但交出去之前，我會把自己當成第一個觀眾，再從頭看一次。" />
             </div>
 
             <div className="mt-10 w-full sm:w-auto grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3 sm:gap-4">

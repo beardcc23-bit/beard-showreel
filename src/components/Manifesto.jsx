@@ -19,7 +19,7 @@ const lawCategories = [
     watermarkClass: 'text-spectral-crimson/[0.08]',
     stickyTop: 'top-[76px] md:top-24',
     quote: '「AI 給的是素材，不是成品。」',
-    desc: 'AI 很快，但不穩：物理會錯、畫面會閃，細節每格都在變。我得反覆生成、挑出能用的片段，再和實拍合成，看不出哪裡是 AI。',
+    desc: 'AI 生成的畫面很快就能做出來，但很難直接用：光影對不上、物理不合理、每一格細節都在跳動。我的工作是從大量生成結果裡挑出能用的片段，修掉瑕疵，再跟實拍的光線、顆粒和運鏡對齊，讓觀眾看不出哪裡是 AI。',
     params: [
       {
         key: 'Foxtron Cavira',
@@ -63,7 +63,7 @@ const lawCategories = [
     watermarkClass: 'text-[#1276B8]/[0.09]',
     stickyTop: 'top-[108px] md:top-40',
     quote: '「修得好看，但不能修到不像本人。」',
-    desc: '代言人的臉和身材要好看，但不能像塑膠。我用追蹤加逐格修飾處理膚質、輪廓和體態，盡量保留毛孔和皮膚原本的紋理。',
+    desc: '代言人的臉和身材要好看，但不能像塑膠。我逐格檢視處理膚質、輪廓和體態，盡量保留毛孔和皮膚原本的紋理。',
     params: [
       {
         key: 'Epop 輕鬆學英文',
@@ -207,10 +207,10 @@ export default function Manifesto({ onPlayVideo }) {
 
         {/* 左欄 Sticky 釘選宣言 × 右欄 Sticky-Stack 三層光譜大卡 */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* 左側：Sticky 宣言主文 */}
-          <div className="md:col-span-5 md:sticky md:top-28 space-y-8 text-zinc-300 text-sm md:text-[16px] leading-[1.9] font-light">
+          {/* 左側：Sticky 宣言主文（收斂間距與 top，確保 13/14 吋筆電視窗也能同屏完整看見底部金句） */}
+          <div className="md:col-span-5 md:sticky md:top-24 space-y-5 lg:space-y-6 text-zinc-300 text-sm md:text-[15.5px] leading-[1.85] font-light">
             <p>
-              作為台灣俗稱的 <span className="text-white font-normal">D1 技師 (VFX Artist)</span>，我接手廣告製作的最後一步。一支廣告片從前期創意發想、實際拍攝、Offline 剪接再到調光，最後檔案來到我手中，使用{' '}
+              台灣廣告圈把這個位置叫 <span className="text-white font-normal">D1 (VFX Artist)</span>。片子拍完、剪好、調完光，會來到我這裡用{' '}
               <button
                 type="button"
                 aria-label="檢視 Autodesk Flame 實際專案 Batch 節點介面"
@@ -238,11 +238,12 @@ export default function Manifesto({ onPlayVideo }) {
                 <ArrowUpRight size={13} className="text-spectral-crimson transition-transform duration-300 group-hover/flame:translate-x-0.5 group-hover/flame:-translate-y-0.5" />
                 <span className="absolute bottom-0 left-0 w-full h-[1.5px] spectral-underline" />
               </button>{' '}
-              進行 Online。修膚、修穿幫、綠幕去背、3D 物件與商品合成、上字幕，都在這一關完成。經過導演、代理商和客戶一輪輪確認後，輸出 <span className="text-white font-normal">SC 播帶</span>交片。
+              做 Online：修膚、修穿幫、綠幕去背、3D 物件與商品合成、上字幕，最後輸出 <span className="text-white font-normal">SC 播帶</span>交片。
             </p>
 
+            <ScrubText text="最後看片時，導演、代理商和客戶就坐在我身後，邊看邊給意見。客戶看品牌、代理商看訊息、導演看畫面，我得當場聽懂、當場改，把三方的意見收斂成一個版本。" />
             <ScrubText text="交片前的修改不會少，我也不怕改。我在意的是每一次修改，都比上一版更接近客戶要的樣子。" />
-            <ScrubText text="這兩年我把 AI 生成工具接進合成流程，用來補素材、做前期測試。工具一直在變，但最後一關的品質，還是得靠人眼把關。" />
+            <ScrubText text="這兩年我把 AI 生成工具接進合成流程：前期用來快速測試畫面方向，製作時用來補實拍拍不到的素材，例如場景、背景或特殊造型。工具幾個月就換一輪，我會先自己試過，摸清楚它能做到哪、會在哪裡出錯，再決定能不能放進客戶的片子。工具一直在變，但最後一關的品質，還是得靠人眼把關。" />
             <ScrubText className="border-l-2 border-spectral-crimson py-2 text-title-white text-sm sm:text-base leading-relaxed pl-5 font-normal">
               「細心雕琢每一格畫面，在極限的時程裡，成為替導演與客戶解決問題的人。」
             </ScrubText>
