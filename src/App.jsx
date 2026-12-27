@@ -1,10 +1,11 @@
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { LazyMotion, MotionConfig, domMax } from 'framer-motion';
 import Navigation from './components/Navigation';
 import OpticalLightField from './components/OpticalLightField';
 import Hero from './components/Hero';
 import Introduction from './components/Introduction';
 import Manifesto from './components/Manifesto';
+import Lab from './components/Lab';
 import VisualSynthesis from './components/VisualSynthesis';
 import Contact from './components/Contact';
 import Modal from './components/Modal';
@@ -69,11 +70,12 @@ export default function App() {
           {/* 頂部與行動側邊導覽列 */}
           <Navigation />
 
-          {/* 主頁面五幕式區段 */}
+          {/* 主頁面六幕式區段 */}
           <main className="relative z-10">
             <Hero isModalOpen={modalState.isOpen} />
             <Introduction onPlayVideo={handleOpenVideoModal} />
             <Manifesto onPlayVideo={handleOpenVideoModal} />
+            <Lab />
             <VisualSynthesis onPlayVideo={handleOpenVideoModal} />
             <Contact />
           </main>

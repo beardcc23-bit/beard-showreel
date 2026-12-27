@@ -34,26 +34,27 @@ function ActiveScrubSpan({ containerRef, settledStateRef, children }) {
 
 /**
  * ScrubText: 滾動光束顯影段落組件（視口閘門省電 ＋ 微幅浮升反差升級版）
- * - 減少動態模式下直接靜態渲染，省去滾動觀測器開銷
- * - 搭配 useInView 視口閘門：段落遠離視窗超過 240px 時自動卸載 useScroll 訂閱並固定最後顯影狀態，讓作品牆瀏覽期達到 0 常駐滾動換算
+ * - 加上 relative 定位消除 Framer Motion useScroll 偏移計算警告
+ * - React.memo 避免父層懸停狀態更新時重繪無關段落
  */
-export default function ScrubText({ text, className = '', children }) {
+const ScrubText = React.memo(function ScrubText({ text, className = '', children }) {
   const containerRef = useRef(null);
   const settledStateRef = useRef({ opacity: 0.38, y: 6 });
   const prefersReduced = useReducedMotion();
   const isNearViewport = useInView(containerRef, { margin: '240px 0px' });
   const content = children || text;
+  const mergedClass = className ? `relative ${className}` : 'relative';
 
   if (prefersReduced) {
     return (
-      <p className={className}>
+      <p className={mergedClass}>
         <span className="block text-white">{content}</span>
       </p>
     );
   }
 
   return (
-    <p ref={containerRef} className={className}>
+    <p ref={containerRef} className={mergedClass}>
       {isNearViewport ? (
         <ActiveScrubSpan containerRef={containerRef} settledStateRef={settledStateRef}>
           {content}
@@ -74,4 +75,6 @@ export default function ScrubText({ text, className = '', children }) {
       )}
     </p>
   );
-}
+});
+
+export default ScrubText;

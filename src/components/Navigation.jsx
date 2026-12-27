@@ -8,10 +8,11 @@ import { NAV_SCROLL_OFFSET, getHeroFinalFrameY } from '../constants/heroScroll';
 import { APP_EVENTS } from '../constants/siteConfig';
 import { smoothScrollTo } from '../utils/scroll';
 
-const SECTION_IDS = ['introduction', 'about', 'vfx', 'contact'];
+const SECTION_IDS = ['introduction', 'about', 'lab', 'vfx', 'contact'];
 const MENU_ITEMS = [
   { name: '個人介紹', href: '#introduction' },
   { name: '視覺思考', href: '#about' },
+  { name: '實驗室', href: '#lab' },
   { name: '作品案例', href: '#vfx', hasSubmenu: true },
 ];
 // 行動端母選單與右側作品子選單共用完全一致的字體、字級、字重與字距
@@ -439,7 +440,7 @@ export default function Navigation() {
                     }
                     initial={{ opacity: 0, x: -16 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ ...emilSpring.smooth, delay: 0.15 }}
+                    transition={{ ...emilSpring.smooth, delay: 0.05 * MENU_ITEMS.length }}
                     onClick={(e) => handleScroll(e, '#contact')}
                     className="spectral-cta w-fit px-5 sm:px-6 py-3.5 inline-flex items-center justify-center leading-none focus:outline-none focus-visible:ring-2 focus-visible:ring-spectral-crimson"
                   >

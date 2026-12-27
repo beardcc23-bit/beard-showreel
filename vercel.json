@@ -15,7 +15,7 @@
       ]
     },
     {
-      "source": "/(vfx|png-0)/(.*)",
+      "source": "/(vfx|png-0|lab)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

@@ -343,3 +343,10 @@
     - 移除「專案合作洽詢、職務邀約」商務字樣，將 `Leave a Note` 副標改為「留下回饋，聊聊影像或交流想法」，抽屜副標與輸入提示分別改為「歡迎聊聊影像、分享想法或留下任何回饋」與「請輸入想說的話或交流內容...」，標題與送出按鈕維持「傳送訊息」；並於 `.agents/AGENTS.md` 新增第 6 條「對外文案保護與語氣守門員」規範，同步在 `Contact.test.jsx` 與 `FeedbackModal.test.jsx` 加入防回歸語氣守門斷言。
   - **更新 2026 SHOWREEL 影片連結（`siteConfig.js`、`index.html`、`Introduction.test.jsx`、`Modal.test.jsx`）**：
     - 將 `SHOWREEL_2026_VIDEO_ID` 由 `n4qMRlAlqjg` 更新為 `iYMghAzYzSc`（`https://youtu.be/iYMghAzYzSc`，oEmbed 驗證可正常嵌入），同步更新 `index.html` JSON-LD `VideoObject.embedUrl` 與相關單元測試斷言（28 個測試檔 / 88 項測試全數通過、`vite build` 打包成功）。
+  - **全站個人介紹、視覺思考、現職職稱與 SEO 文案定稿升級（`Introduction.jsx`、`Manifesto.jsx`、`ExperienceTimeline.jsx`、`experience.js`、`index.html`、`llms.txt`）**：
+    - `Introduction.jsx` 擴充為四段實戰敘事，補齊橫跨剪接、調光與特效合成的整片視角，以及聽懂客戶、導演、代理商三方需求的溝通翻譯能力；現職職稱更新為白色 `後期特效`。
+    - `Manifesto.jsx` 左欄更新 D1 Online 流程說明、新增現場看片當場收斂三方意見段落、擴寫 AI 工具前期測試與補素材把關邏輯，並收斂 `sticky` 段落間距確保矮螢幕筆電同屏完整顯示底部金句；同步升級 `AI 素材合成` 與 `人物修膚與美體` 專長卡描述，並對齊 `index.html` Meta / Open Graph / JSON-LD 與 `llms.txt` 描述（移除舊版 AI 腔與「視覺總監」字樣）。
+  - **新增「THE LAB 實驗室」區塊與全站零重排／零警告效能優化（`Lab.jsx`、`LiveShaderPreview.jsx`、`labStats.js`、`public/lab/`、`Navigation.jsx`、`ScrubText.jsx`、`index.css`、`vercel.json`、`Lab.test.jsx`）**：
+    - 於視覺思考與作品案例間新增 `THE LAB` 區塊並同步接入桌機／行動導覽列：上半卡「這個網站」呈現單一來源自動加總之 `825` 次程式修改、`2026.06` 起算、`92` 項自動化測試與 `100` 支作品，搭配滑入視窗從零依序展開之暖橘至洋紅每月修改長條圖、分類分布橫條圖，以及左側 GLSL 程式碼 × 右側 `LiveShaderPreview` 真實 WebGL 即時渲染畫布（支援游標牽引光束與三色光譜通道獨立開關、近視口懶初始化、`ResizeObserver` 零重排、`webglcontextlost` 降級與 `prefers-reduced-motion` 靜態幀）。
+    - 下半卡「AI 與 3D 製作」將 6 支 Blender 3D 環境與成品母片精準裁切壓縮為 `960×540` 無音軌 H.264 MP4（`public/lab/3d-a1..3.mp4`、`3d-b1..3.mp4`，合計僅 `2.2MB`，並納入 `vercel.json` `immutable` 快取）；支援距視窗 `420px` 懶掛載零首屏搶頻寬、單軌視訊解碼省電、首幀 `onLoadedData` 零黑閃疊化，以及桌機滑上預覽／點擊鎖定切換成品畫面。
+    - 為 `ScrubText.jsx` 補上 `React.memo` 與 `relative`、搭配 `index.css` `html { position: relative }` 清零瀏覽器主控台 Framer Motion 滾動容器警告，修正行動選單「建立聯繫」階梯延遲；新增 `Lab.test.jsx`（含實體影片 `< 5MB` 與零孤兒檔守門），全站擴充至 **29 個測試檔 / 92 項單元測試** 100% 通過。
