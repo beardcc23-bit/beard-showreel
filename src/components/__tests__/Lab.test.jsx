@@ -73,17 +73,22 @@ describe('Lab 實驗室區塊互動、數據與實體素材守門測試', () => 
     expect(card01).toHaveTextContent('BLENDER 3D · 模型環境');
   });
 
-  it('public/lab 目錄下全部 6 支 3D 與成品影片皆應真實存在且單檔小於 5MB（無多餘孤兒檔）', () => {
+  it('public/lab 目錄下全部 6 支影片與 6 張首幀封面圖皆應真實存在且單檔小於 5MB（無多餘孤兒檔）', () => {
     const publicDir = path.resolve(process.cwd(), 'public');
     const labDir = path.join(publicDir, 'lab');
     const referenced = new Set();
 
     for (const item of lab3dShowcases) {
-      for (const rel of [item.viewportVideo, item.finalVideo]) {
+      for (const rel of [
+        item.viewportVideo,
+        item.viewportPoster,
+        item.finalVideo,
+        item.finalPoster,
+      ]) {
         const cleanRel = rel.split('?')[0];
         referenced.add(cleanRel);
         const abs = path.join(publicDir, cleanRel);
-        expect(fs.existsSync(abs), `缺少影片檔 ${cleanRel}`).toBe(true);
+        expect(fs.existsSync(abs), `缺少檔案 ${cleanRel}`).toBe(true);
         const size = fs.statSync(abs).size;
         expect(size).toBeGreaterThan(0);
         expect(size).toBeLessThan(5 * 1024 * 1024);
@@ -94,6 +99,6 @@ describe('Lab 實驗室區塊互動、數據與實體素材守門測試', () => 
       .readdirSync(labDir)
       .map((name) => `lab/${name}`);
     expect(diskFiles.filter((f) => !referenced.has(f))).toEqual([]);
-    expect(diskFiles).toHaveLength(6);
+    expect(diskFiles).toHaveLength(12);
   });
 });

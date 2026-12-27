@@ -204,15 +204,18 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
 
     let gl = null;
     try {
+      const ctxAttrs = {
+        alpha: false,
+        antialias: false,
+        depth: false,
+        stencil: false,
+        // 關鍵：保留 WebGL 繪圖緩衝區，防止 iOS WebKit (iPhone Chrome/Safari) 手指按住上下拖移時在 120Hz VSync 合成間隙取到被清空的全黑畫布造成頻閃抽搐
+        preserveDrawingBuffer: true,
+        powerPreference: isMobile ? 'low-power' : 'high-performance',
+      };
       gl =
-        canvas.getContext('webgl', {
-          alpha: false,
-          antialias: false,
-          depth: false,
-          stencil: false,
-          powerPreference: isMobile ? 'low-power' : 'high-performance',
-        }) ||
-        canvas.getContext('experimental-webgl', { alpha: false, antialias: false });
+        canvas.getContext('webgl', ctxAttrs) ||
+        canvas.getContext('experimental-webgl', ctxAttrs);
     } catch {
       gl = null;
     }
@@ -334,7 +337,7 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
     let rawClientY = 0;
     let hasPendingPointer = false;
     let rafId = null;
-    let lastRenderTime = 0;
+    let settledTimerId = null;
     let prevSimTime = 0;
     let cachedWeightScroll = -1;
     let s1 = 0;
@@ -356,8 +359,16 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
       );
     };
 
+    const clearSettledTimer = () => {
+      if (settledTimerId !== null) {
+        clearTimeout(settledTimerId);
+        settledTimerId = null;
+      }
+    };
+
     const wakeFromIdle = () => {
       lastInputTime = performance.now();
+      clearSettledTimer();
       if (rafId === null && !document.hidden && !isModalLocked && !prefersReduced) {
         prevSimTime = 0;
         rafId = requestAnimationFrame(renderFrame);
@@ -399,22 +410,14 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
         Math.abs(targetPtrX - currentPtrX) < 0.001 &&
         Math.abs(targetPtrY - currentPtrY) < 0.001;
 
-      // 無滾動／滑鼠互動滿 6 秒後自動暫停 WebGL rAF 迴圈（閒置 GPU 功耗降至 0.0%），任一微動 0ms 喚醒
+      // 無滾動／滑鼠／觸控互動滿 6 秒後自動暫停 WebGL 迴圈（閒置 GPU 功耗降至 0.0%，畫面由 preserveDrawingBuffer 完整保留），任一微動 0ms 喚醒
       if (isConverged && idleMs > 6000 && !prefersReduced) {
         rafId = null;
         prevSimTime = 0;
         return;
       }
 
-      // 滾動與游標皆收斂且無互動超過 1.2s 時，自動降檔至 12fps；互動時採 60Hz/120Hz 螢幕精確整數除頻（行動 30fps / 桌機 60fps），消除 24fps 非整數節拍抖動
       const isSettled = isConverged && idleMs > 1200;
-      const targetFps = isSettled ? 12 : isMobile ? 30 : 60;
-      const minFrameMs = 1000 / targetFps;
-      if (lastRenderTime > 0 && now - lastRenderTime < minFrameMs) {
-        rafId = requestAnimationFrame(renderFrame);
-        return;
-      }
-      lastRenderTime = now;
 
       if (hasPendingPointer) {
         hasPendingPointer = false;
@@ -455,12 +458,24 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
 
       gl.drawArrays(gl.TRIANGLES, 0, 3);
 
+      // 絕不在 rAF 內跳幀空轉 return：互動期間每幀跟隨原生 VSync 繪製；靜止滿 1.2s 後以 setTimeout 降頻至 ~12fps 排程下一次 rAF
       if (!prefersReduced) {
-        rafId = requestAnimationFrame(renderFrame);
+        if (isSettled) {
+          rafId = null;
+          settledTimerId = setTimeout(() => {
+            settledTimerId = null;
+            if (rafId === null && !document.hidden && !isModalLocked) {
+              rafId = requestAnimationFrame(renderFrame);
+            }
+          }, 83);
+        } else {
+          rafId = requestAnimationFrame(renderFrame);
+        }
       }
     };
 
     const startLoop = () => {
+      clearSettledTimer();
       if (rafId === null && !document.hidden) {
         rafId = requestAnimationFrame(renderFrame);
       }
@@ -468,6 +483,7 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
 
     const handleVisibility = () => {
       if (document.hidden) {
+        clearSettledTimer();
         if (rafId !== null) {
           cancelAnimationFrame(rafId);
           rafId = null;
@@ -500,9 +516,10 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
       typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateMaxScroll) : null;
     docResizeObserver?.observe(document.documentElement);
 
-    // 監聽 WebGL Context 遺失與恢復（行動端背景喚醒或系統重置 GPU 時先降級 CSS 光譜備援，GPU 恢復後自動重建 Shader）
+    // 監聽 WebGL Context 遺失與恢復
     const handleContextLost = (e) => {
       e.preventDefault();
+      clearSettledTimer();
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
         rafId = null;
@@ -527,6 +544,7 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
     canvas.addEventListener('webglcontextrestored', handleContextRestored);
     window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('touchstart', wakeFromIdle, { passive: true });
     if (pointerListening) {
       window.addEventListener('mousemove', handlePointerMove, { passive: true });
     }
@@ -535,6 +553,7 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
     startLoop();
 
     return () => {
+      clearSettledTimer();
       if (rafId !== null) cancelAnimationFrame(rafId);
       if (resizeRaf !== null) cancelAnimationFrame(resizeRaf);
       bodyObserver.disconnect();
@@ -543,6 +562,7 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
       canvas.removeEventListener('webglcontextrestored', handleContextRestored);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('touchstart', wakeFromIdle);
       if (pointerListening) {
         window.removeEventListener('mousemove', handlePointerMove);
       }
@@ -556,12 +576,12 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
   return (
     <div
       aria-hidden="true"
-      className="optical-field pointer-events-none fixed top-0 left-0 right-0 h-[100lvh] z-0 overflow-hidden bg-[#030407]"
+      className="optical-field pointer-events-none fixed top-0 left-0 right-0 h-[100lvh] z-0 overflow-hidden bg-[#030407] [transform:translateZ(0)]"
     >
       {/* 主引擎：高黑佔比即時 WebGL 流體色散畫布 */}
       <canvas
         ref={glCanvasRef}
-        className={`absolute inset-0 w-full h-full block transition-opacity duration-700 ${
+        className={`absolute inset-0 w-full h-full block [transform:translateZ(0)] transition-opacity duration-700 ${
           webglActive ? 'opacity-100' : 'opacity-0'
         }`}
       />

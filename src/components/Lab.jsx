@@ -172,7 +172,11 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
   const [hasLoadedSrc, setHasLoadedSrc] = useState(
     () => typeof IntersectionObserver === 'undefined'
   );
-  const [finalReady, setFinalReady] = useState(false);
+  const [shouldLoadFinalSrc, setShouldLoadFinalSrc] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)
+  );
   const [showFinal, setShowFinal] = useState(false);
   const [pinned, setPinned] = useState(false);
   const isVisibleRef = useRef(false);
@@ -180,7 +184,9 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
 
   const baseUrl = import.meta.env?.BASE_URL || '/';
   const viewportSrc = `${baseUrl}${item.viewportVideo}`;
+  const viewportPosterSrc = item.viewportPoster ? `${baseUrl}${item.viewportPoster}` : undefined;
   const finalSrc = `${baseUrl}${item.finalVideo}`;
+  const finalPosterSrc = item.finalPoster ? `${baseUrl}${item.finalPoster}` : undefined;
 
   const syncPlayback = useCallback(
     (nextShowFinal, visible = isVisibleRef.current) => {
@@ -244,6 +250,7 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
   }, [hasLoadedSrc, syncPlayback]);
 
   const activateFinal = () => {
+    setShouldLoadFinalSrc(true);
     if (finalVideoRef.current && !showFinalRef.current) {
       try {
         finalVideoRef.current.currentTime = 0;
@@ -252,7 +259,9 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
       }
     }
     setShowFinal(true);
-    syncPlayback(true);
+    requestAnimationFrame(() => {
+      syncPlayback(true);
+    });
   };
 
   const deactivateFinal = () => {
@@ -300,22 +309,23 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
         <video
           ref={viewportVideoRef}
           src={hasLoadedSrc ? viewportSrc : undefined}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          className="w-full h-full object-cover"
-        />
-        <video
-          ref={finalVideoRef}
-          src={hasLoadedSrc ? finalSrc : undefined}
+          poster={viewportPosterSrc}
           muted
           loop
           playsInline
           preload="auto"
-          onLoadedData={() => setFinalReady(true)}
+          className="w-full h-full object-cover"
+        />
+        <video
+          ref={finalVideoRef}
+          src={hasLoadedSrc && shouldLoadFinalSrc ? finalSrc : undefined}
+          poster={finalPosterSrc}
+          muted
+          loop
+          playsInline
+          preload="metadata"
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ease-out ${
-            showFinal && finalReady ? 'opacity-100' : 'opacity-0'
+            showFinal ? 'opacity-100' : 'opacity-0'
           }`}
         />
         <div

@@ -10,9 +10,13 @@ void main() {
 }
 `;
 
-// 與左側展示之 GLSL 程式碼片段完全對應的即時光譜著色器（支援三色光譜通道獨立開關與游標折射）
+// 與左側展示之 GLSL 程式碼片段完全對應的即時光譜著色器（使用 highp 防止 Apple GPU FP16 65504 溢位 NaN 變黑）
 const FRAGMENT_SRC = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 varying vec2 v_uv;
 
 uniform float u_time;
@@ -21,6 +25,7 @@ uniform vec2 u_pointer;
 uniform vec3 u_channels;
 
 float hash(vec2 p) {
+  p = mod(p, 289.0);
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
   return fract(p.x * p.y);
@@ -193,6 +198,7 @@ const LiveShaderPreview = React.memo(function LiveShaderPreview() {
         antialias: false,
         depth: false,
         stencil: false,
+        preserveDrawingBuffer: true,
         powerPreference: 'low-power',
       });
     } catch {

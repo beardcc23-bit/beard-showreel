@@ -39,16 +39,22 @@ export const lab3dShowcases = [
   {
     id: '01',
     viewportVideo: 'lab/3d-a1.mp4',
+    viewportPoster: 'lab/3d-a1.webp',
     finalVideo: 'lab/3d-b1.mp4',
+    finalPoster: 'lab/3d-b1.webp',
   },
   {
     id: '02',
     viewportVideo: 'lab/3d-a2.mp4',
+    viewportPoster: 'lab/3d-a2.webp',
     finalVideo: 'lab/3d-b2.mp4',
+    finalPoster: 'lab/3d-b2.webp',
   },
   {
     id: '03',
     viewportVideo: 'lab/3d-a3.mp4',
+    viewportPoster: 'lab/3d-a3.webp',
     finalVideo: 'lab/3d-b3.mp4',
+    finalPoster: 'lab/3d-b3.webp',
   },
 ];

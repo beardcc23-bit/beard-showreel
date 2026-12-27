@@ -50,15 +50,21 @@ describe('OpticalLightField 光學流體色散背景測試', () => {
       uniform4f: () => {},
       drawArrays: () => {},
     };
-    HTMLCanvasElement.prototype.getContext = function (type) {
-      if (type === 'webgl' || type === 'experimental-webgl') return mockGl;
+    let capturedAttrs = null;
+    HTMLCanvasElement.prototype.getContext = function (type, attrs) {
+      if (type === 'webgl' || type === 'experimental-webgl') {
+        capturedAttrs = attrs;
+        return mockGl;
+      }
       return null;
     };
 
     try {
       const { container, unmount } = render(<OpticalLightField />);
+      expect(capturedAttrs?.preserveDrawingBuffer).toBe(true);
       expect(container.querySelector('canvas')).toHaveClass('opacity-100');
       expect(container.querySelector('.optical-blob-warm')).toBeNull();
+      window.dispatchEvent(new Event('touchstart'));
       window.dispatchEvent(new Event('scroll'));
       window.dispatchEvent(new MouseEvent('mousemove', { clientX: 200, clientY: 300 }));
       unmount();
