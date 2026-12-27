@@ -79,9 +79,9 @@ void main() {
   float along = dot(rel, dir);
   float across = dot(rel, perp) * mix(1.0, 1.22, portrait);
 
-  // 大幅放慢色彩與光絲流動速度，營造沉穩悠長的電影慢快門流動感
+  // 大幅放慢色彩與光絲流動速度，營造沉穩悠長的電影慢快門流動感（flow 由 CPU 單向平滑積分傳入，杜絕上下滑動鬆手時相位倒退抽搐）
   float t = u_time * 0.14;
-  float flow = t + clamp(abs(u_velocity) * 0.4, 0.0, 0.45) * 0.15;
+  float flow = u_velocity;
 
   // 慢速流體光束擺動
   float waveBend = sin(along * 1.6 - t * 0.75) * 0.075 + cos(along * 1.0 + t * 0.48) * 0.05;
@@ -290,25 +290,42 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
 
     setWebglActive(true);
 
-    const resize = () => {
+    let lastViewportW = 0;
+    let lastViewportH = 0;
+    const resize = (force = false) => {
       isMobile = detectMobile();
+      const vw = window.innerWidth;
+      const vh = canvas.clientHeight || window.innerHeight;
+      // 行動端上下滑動觸發瀏覽器網址列收放時（寬度未變且高度差 < 180px），鎖定畫布不重配 WebGL Framebuffer，消除掉幀與光束拉伸跳動
+      if (
+        !force &&
+        isMobile &&
+        lastViewportW > 0 &&
+        vw === lastViewportW &&
+        Math.abs(vh - lastViewportH) < 180
+      ) {
+        return;
+      }
+      lastViewportW = vw;
+      lastViewportH = vh;
       // 行動端微降背景畫布採樣（0.55x），大幅節省 GPU 填充率並讓底片銀鹽顆粒比例更自然
       const scale = isMobile ? 0.55 : 0.7;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * scale;
-      const w = Math.max(1, Math.floor(window.innerWidth * dpr));
-      const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+      const w = Math.max(1, Math.floor(vw * dpr));
+      const h = Math.max(1, Math.floor(vh * dpr));
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w;
         canvas.height = h;
         gl.viewport(0, 0, w, h);
       }
     };
-    resize();
+    resize(true);
 
     let targetScroll = 0;
     let currentScroll = 0;
     let lastScrollY = window.scrollY;
     let velocity = 0;
+    let flowPhase = 0;
     let targetPtrX = 0.25;
     let targetPtrY = 0.25;
     let currentPtrX = 0.25;
@@ -327,10 +344,16 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
     const startTime = performance.now();
     let lastInputTime = startTime;
     let isModalLocked = document.body.classList.contains('modal-open');
-    let cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    let cachedMaxScroll = Math.max(
+      1,
+      document.documentElement.scrollHeight - (lastViewportH || window.innerHeight)
+    );
 
     const updateMaxScroll = () => {
-      cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      cachedMaxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - (lastViewportH || window.innerHeight)
+      );
     };
 
     const wakeFromIdle = () => {
@@ -383,9 +406,9 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
         return;
       }
 
-      // 滾動與游標皆收斂且無互動超過 1.2s 時，自動降檔至 12fps（貼合底片銀鹽顆粒原生幀率）；一旦互動 0ms 瞬切回 36fps / 24fps
+      // 滾動與游標皆收斂且無互動超過 1.2s 時，自動降檔至 12fps；互動時採 60Hz/120Hz 螢幕精確整數除頻（行動 30fps / 桌機 60fps），消除 24fps 非整數節拍抖動
       const isSettled = isConverged && idleMs > 1200;
-      const targetFps = isSettled ? 12 : isMobile ? 24 : 36;
+      const targetFps = isSettled ? 12 : isMobile ? 30 : 60;
       const minFrameMs = 1000 / targetFps;
       if (lastRenderTime > 0 && now - lastRenderTime < minFrameMs) {
         rafId = requestAnimationFrame(renderFrame);
@@ -399,12 +422,13 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
         targetPtrY = 1.0 - rawClientY / Math.max(1, window.innerHeight);
       }
 
-      // 時間無關指數衰減：確保 24fps 與 36fps 下滾動光影跟隨速率一致
-      const dt = prevSimTime ? Math.min(0.1, Math.max(0.001, (now - prevSimTime) * 0.001)) : 1 / 36;
+      // 時間無關指數衰減：確保不同幀率下滾動光影跟隨速率一致，並以單向積分推進流體相位
+      const dt = prevSimTime ? Math.min(0.1, Math.max(0.001, (now - prevSimTime) * 0.001)) : 1 / 60;
       prevSimTime = now;
       const scrollAlpha = 1 - Math.exp(-3.2 * dt);
       const ptrAlpha = 1 - Math.exp(-2.6 * dt);
       currentScroll += (targetScroll - currentScroll) * scrollAlpha;
+      flowPhase += dt * (0.14 + Math.min(Math.abs(velocity) * 0.08, 0.1));
       velocity *= Math.exp(-4.5 * dt);
       currentPtrX += (targetPtrX - currentPtrX) * ptrAlpha;
       currentPtrY += (targetPtrY - currentPtrY) * ptrAlpha;
@@ -425,7 +449,7 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
       gl.uniform1f(uTime, elapsed);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform2f(uPointer, currentPtrX, currentPtrY);
-      gl.uniform1f(uVelocity, velocity);
+      gl.uniform1f(uVelocity, prefersReduced ? 0.35 : flowPhase);
       gl.uniform4f(uScrollWeights, s1, s2, s3, calmWeight);
       gl.uniform2f(uDir, Math.cos(angle), Math.sin(angle));
 
@@ -492,7 +516,7 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
     const handleContextRestored = () => {
       cachedWeightScroll = -1;
       if (setupGlPipeline()) {
-        resize();
+        resize(true);
         setWebglActive(true);
         startLoop();
       }
@@ -532,7 +556,7 @@ export const OpticalLightField = React.memo(function OpticalLightField() {
   return (
     <div
       aria-hidden="true"
-      className="optical-field pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#030407]"
+      className="optical-field pointer-events-none fixed top-0 left-0 right-0 h-[100lvh] z-0 overflow-hidden bg-[#030407]"
     >
       {/* 主引擎：高黑佔比即時 WebGL 流體色散畫布 */}
       <canvas

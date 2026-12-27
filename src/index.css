@@ -26,7 +26,23 @@
 
 @media (max-width: 767px) {
   :root {
-    --glass-blur: 10px;
+    --glass-blur: 0px;
+  }
+
+  /* 行動端滾動內容區關閉多層嵌套即時 backdrop-filter 背景回讀，徹底釋放手機 Tile GPU 頻寬並保留 3D 玻璃斜切斷面 */
+  .optical-surface {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: linear-gradient(135deg,
+        rgba(18, 24, 38, 0.90) 0%,
+        rgba(8, 11, 18, 0.93) 52%,
+        rgba(4, 6, 11, 0.96) 100%);
+  }
+
+  .spectral-cta,
+  .spectral-cta-secondary {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   /* 手機無 WebGL 備援時收束背景光雲，維持約 60% 深黑暗房留白 */

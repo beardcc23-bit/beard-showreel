@@ -20,7 +20,7 @@ describe('Hero 首幕 Sticky 舞台容器測試', () => {
       expect(h1).toHaveClass('sr-only');
 
       const section = container.querySelector('#hero');
-      expect(section).toHaveClass('h-[195dvh]', 'md:h-[280vh]');
+      expect(section).toHaveClass('h-[195svh]', 'md:h-[280vh]');
       unmount();
 
       window.matchMedia = vi.fn().mockImplementation((query) => ({
@@ -32,7 +32,7 @@ describe('Hero 首幕 Sticky 舞台容器測試', () => {
       const { container: reducedContainer } = render(
         <Hero isModalOpen={false} onLoaded={vi.fn()} />
       );
-      expect(reducedContainer.querySelector('#hero')).toHaveClass('h-[100dvh]');
+      expect(reducedContainer.querySelector('#hero')).toHaveClass('h-[100svh]');
     } finally {
       window.matchMedia = originalMatchMedia;
     }

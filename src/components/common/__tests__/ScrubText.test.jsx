@@ -29,4 +29,23 @@ describe('ScrubText 滾動光束顯影段落測試', () => {
       window.matchMedia = originalMatchMedia;
     }
   });
+
+  it('純觸控行動裝置下應切換為原生合成器單次透明度顯影，不套用滾動逐幀逆向 Y 位移', () => {
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      matches: query === '(hover: none) and (pointer: coarse)',
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+
+    try {
+      render(<ScrubText text="行動端穩定滾動文字" />);
+      const span = screen.getByText('行動端穩定滾動文字');
+      expect(span).toHaveClass('transition-opacity');
+      expect(span.style.transform).toBe('');
+    } finally {
+      window.matchMedia = originalMatchMedia;
+    }
+  });
 });

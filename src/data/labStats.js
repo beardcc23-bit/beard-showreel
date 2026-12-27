@@ -5,7 +5,7 @@
  */
 export const siteBuildStats = {
   startedAt: '2026.06',
-  testCount: 92,
+  testCount: 93,
   testFiles: 29,
 };
 

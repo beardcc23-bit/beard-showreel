@@ -579,7 +579,7 @@ export default function CanvasSequence({ containerRef, isModalOpen, onLoaded }) 
 
         <div
           data-testid="hero-screen"
-          className="relative w-full h-[calc(100dvh-4.75rem)] md:h-auto md:aspect-video flex items-center justify-center bg-transparent md:bg-[#030407] shadow-none md:shadow-[0_32px_90px_rgba(0,0,0,0.85)] overflow-hidden"
+          className="relative w-full h-[calc(100svh-4.75rem)] md:h-auto md:aspect-video flex items-center justify-center bg-transparent md:bg-[#030407] shadow-none md:shadow-[0_32px_90px_rgba(0,0,0,0.85)] overflow-hidden"
         >
           {/* 極簡暗房載入遮罩 */}
           {isLoading && (
@@ -596,7 +596,7 @@ export default function CanvasSequence({ containerRef, isModalOpen, onLoaded }) 
           {/* 逐幀滾動 Canvas 銀幕本體：手機版以 9:10 視窗精準對位原圖 x=464..1436 不切字範圍並加上下暗房柔邊；桌機維持 16:9 滿版 */}
           <div
             onContextMenu={(e) => e.preventDefault()}
-            className={`relative max-md:w-[min(100%,calc((100dvh-4.75rem)*0.9))] max-md:aspect-[9/10] max-md:[mask-image:linear-gradient(to_bottom,transparent_0%,black_9%,black_90%,transparent_100%)] md:w-full md:h-full overflow-hidden transition-[opacity,transform] duration-700 ease-out ${
+            className={`relative max-md:w-[min(100%,calc((100svh-4.75rem)*0.9))] max-md:aspect-[9/10] max-md:[mask-image:linear-gradient(to_bottom,transparent_0%,black_9%,black_90%,transparent_100%)] md:w-full md:h-full overflow-hidden transition-[opacity,transform] duration-700 ease-out ${
               isLoading ? 'opacity-0 scale-[0.985]' : 'opacity-100 scale-100'
             }`}
           >

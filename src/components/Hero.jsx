@@ -17,7 +17,7 @@ export default function Hero({ isModalOpen, onLoaded }) {
       id="hero"
       ref={sectionRef}
       className={`relative w-full overflow-x-clip bg-transparent ${
-        prefersReduced ? 'h-[100dvh]' : 'h-[195dvh] md:h-[280vh]'
+        prefersReduced ? 'h-[100svh]' : 'h-[195svh] md:h-[280vh]'
       }`}
     >
       {/* 語意化首頁標題（僅供搜尋引擎與無障礙讀取，畫面完全不顯示） */}
