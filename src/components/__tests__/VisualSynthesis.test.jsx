@@ -30,7 +30,9 @@ describe('VisualSynthesis Component', () => {
     expect(samsungTabLink.className).toContain('lg:row-span-2');
     const samsungImg = samsungTabLink.querySelector('img');
     const shutterViewport = samsungTabLink.querySelector('[data-testid="card-shutter-viewport"]');
+    const shutterBlade = samsungTabLink.querySelector('[data-testid="card-shutter-blade"]');
     expect(shutterViewport).toBeInTheDocument();
+    expect(shutterBlade).toBeInTheDocument();
     expect(shutterViewport.className).toContain('lg:absolute');
     expect(samsungImg.className).toContain('lg:absolute');
     expect(samsungImg.className).toContain('lg:inset-0');

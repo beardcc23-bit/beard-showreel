@@ -162,7 +162,7 @@ const ShaderCodeAndRenderSplit = React.memo(function ShaderCodeAndRenderSplit() 
 function safePlay(videoEl) {
   if (!videoEl) return;
   const p = videoEl.play?.();
-  if (p && typeof p.catch === 'function') p.catch(() => {});
+  if (p && typeof p.catch === 'function') p.catch(() => { });
 }
 
 const WIPE_DURATION_MS = 680;
@@ -316,14 +316,14 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({
 
     const preloadIo = !hasLoadedSrc
       ? new IntersectionObserver(
-          (entries) => {
-            if (entries.some((entry) => entry.isIntersecting)) {
-              setHasLoadedSrc(true);
-              preloadIo.disconnect();
-            }
-          },
-          { rootMargin: '420px 0px' }
-        )
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            setHasLoadedSrc(true);
+            preloadIo.disconnect();
+          }
+        },
+        { rootMargin: '420px 0px' }
+      )
       : null;
     preloadIo?.observe(el);
 
@@ -425,10 +425,10 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({
   const wipeClipStyle = prefersReduced
     ? undefined
     : {
-        clipPath: showFinal ? 'inset(0% 0% 0% 0%)' : 'inset(0% 100% 0% 0%)',
-        WebkitClipPath: showFinal ? 'inset(0% 0% 0% 0%)' : 'inset(0% 100% 0% 0%)',
-        transition: `clip-path ${WIPE_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1), -webkit-clip-path ${WIPE_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`,
-      };
+      clipPath: showFinal ? 'inset(0% 0% 0% 0%)' : 'inset(0% 100% 0% 0%)',
+      WebkitClipPath: showFinal ? 'inset(0% 0% 0% 0%)' : 'inset(0% 100% 0% 0%)',
+      transition: `clip-path ${WIPE_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1), -webkit-clip-path ${WIPE_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+    };
 
   return (
     <button
@@ -440,11 +440,10 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
       onClick={handleClick}
-      className={`group relative w-full text-left flex flex-col border bg-[#05070C] transition-colors duration-300 cursor-pointer touch-manipulation focus:outline-none focus-visible:ring-1 focus-visible:ring-spectral-crimson ${
-        isDesktopHover && pinned
-          ? 'border-spectral-crimson/60'
-          : 'border-white/[0.14] hover:border-white/[0.32]'
-      }`}
+      className={`group relative w-full text-left flex flex-col border bg-[#05070C] transition-colors duration-300 cursor-pointer touch-manipulation focus:outline-none focus-visible:ring-1 focus-visible:ring-spectral-crimson ${isDesktopHover && pinned
+        ? 'border-spectral-crimson/60'
+        : 'border-white/[0.14] hover:border-white/[0.32]'
+        }`}
     >
       {/* 16:9 純淨無遮擋雙層影片銀幕（以獨立外層容器驅動 GPU clip-path 橫向擦除，確保 iOS WebKit 硬體視訊層 100% 穩定裁切零閃爍） */}
       <div className="relative w-full aspect-video overflow-hidden bg-[#04060A] pointer-events-none">
@@ -462,11 +461,10 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({
         <div
           data-testid="final-wipe-layer"
           style={wipeClipStyle}
-          className={`absolute inset-0 overflow-hidden ${
-            prefersReduced
-              ? `transition-opacity duration-300 ${showFinal ? 'opacity-100' : 'opacity-0'}`
-              : ''
-          }`}
+          className={`absolute inset-0 overflow-hidden ${prefersReduced
+            ? `transition-opacity duration-300 ${showFinal ? 'opacity-100' : 'opacity-0'}`
+            : ''
+            }`}
         >
           <video
             ref={finalVideoRef}
@@ -518,9 +516,8 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({
 
         <div
           aria-hidden="true"
-          className={`absolute bottom-0 left-0 right-0 h-[1.5px] z-20 transition-transform duration-500 origin-left spectral-bar-h ${
-            showFinal ? 'scale-x-100' : 'scale-x-0'
-          }`}
+          className={`absolute bottom-0 left-0 right-0 h-[1.5px] z-20 transition-transform duration-500 origin-left spectral-bar-h ${showFinal ? 'scale-x-100' : 'scale-x-0'
+            }`}
         />
       </div>
 
@@ -528,11 +525,10 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({
       <div className="w-full border-t border-white/[0.12] px-3.5 py-2.5 flex items-center justify-between bg-[#0B0F18]/90 pointer-events-none">
         <span className="inline-flex items-center gap-2 mono text-[11px] sm:text-xs tracking-wider">
           <span
-            className={`w-1.5 h-1.5 rounded-full transition-colors duration-200 ${
-              showFinal
-                ? 'bg-spectral-crimson shadow-[0_0_8px_rgba(235,74,46,0.9)]'
-                : 'bg-zinc-500'
-            }`}
+            className={`w-1.5 h-1.5 rounded-full transition-colors duration-200 ${showFinal
+              ? 'bg-spectral-crimson shadow-[0_0_8px_rgba(235,74,46,0.9)]'
+              : 'bg-zinc-500'
+              }`}
           />
           <span className={showFinal ? 'text-white font-medium' : 'text-zinc-300'}>
             {showFinal ? '成品畫面' : 'BLENDER 3D · 模型環境'}
@@ -711,17 +707,6 @@ export default function Lab() {
               </div>
 
               <div className="flex flex-col gap-3">
-                <p
-                  data-testid="lab-3d-desktop-hint"
-                  className="hidden [@media(min-width:768px)_and_(hover:hover)]:flex items-center gap-2 text-xs sm:text-sm text-zinc-300 font-medium tracking-wide"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="w-1.5 h-1.5 rounded-full bg-spectral-crimson shadow-[0_0_8px_rgba(235,74,46,0.85)] shrink-0"
-                  />
-                  <span>游標移至畫面可切換 3D 環境與成品</span>
-                </p>
-
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
                   {lab3dShowcases.map((item) => (
                     <ShowcaseVideoCard
@@ -734,6 +719,17 @@ export default function Lab() {
                     />
                   ))}
                 </div>
+
+                <p
+                  data-testid="lab-3d-desktop-hint"
+                  className="hidden [@media(min-width:768px)_and_(hover:hover)]:flex items-center gap-2 text-xs sm:text-sm text-zinc-300 font-medium tracking-wide"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="w-1.5 h-1.5 rounded-full bg-spectral-crimson shadow-[0_0_8px_rgba(235,74,46,0.85)] shrink-0"
+                  />
+                  <span>游標移至畫面可切換 3D 環境與成品</span>
+                </p>
               </div>
             </div>
           </RefractionCard>

@@ -123,7 +123,7 @@ const SHUTTER_MEDIA_VARIANTS = {
   hidden: ({ dir }) => ({
     clipPath: dir < 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)',
     scale: 1.085,
-    opacity: 0.3,
+    opacity: 0.76,
   }),
   visible: (ctx) => {
     const { delay, duration } = resolveCardShutterTiming(ctx);
@@ -134,7 +134,31 @@ const SHUTTER_MEDIA_VARIANTS = {
       transition: {
         clipPath: { duration, delay, ease: SHUTTER_EASE },
         scale: { duration: duration * 1.15, delay, ease: SHUTTER_EASE },
-        opacity: { duration: duration * 0.65, delay, ease: 'easeOut' },
+        opacity: { duration: duration * 0.55, delay, ease: 'easeOut' },
+      },
+    };
+  },
+};
+
+// 與劇照 clipPath 1:1 像素級同步推進的 Flame 光譜光刀（進場時帶光刷開畫面消除死黑感，定版後隨 shutterSettled 自動卸載零常駐負擔）
+const SHUTTER_BLADE_VARIANTS = {
+  hidden: ({ dir }) => ({
+    x: dir < 0 ? '100%' : '0%',
+    opacity: 0,
+  }),
+  visible: (ctx) => {
+    const { delay, duration } = resolveCardShutterTiming(ctx);
+    return {
+      x: ctx.dir < 0 ? '0%' : '100%',
+      opacity: [0, 1, 1, 0],
+      transition: {
+        x: { duration, delay, ease: SHUTTER_EASE },
+        opacity: {
+          duration,
+          delay,
+          times: [0, 0.07, 0.86, 1],
+          ease: 'linear',
+        },
       },
     };
   },
@@ -257,9 +281,11 @@ const BrandCard = React.memo(
             : 'hidden md:flex border-white/[0.08] cursor-default'
         } ${isFeatured ? 'col-span-2 lg:row-span-2' : ''}`}
       >
-        {/* 上方純淨 16:9 無壓字商業劇照銀幕（桌機主推卡透過 lg:flex-1 與右側雙排小卡像素級等高對齊） */}
+        {/* 上方純淨 16:9 無壓字商業劇照銀幕（進場期間採微透暗房底襯透出背後流光，定版後收斂為實心暗房底） */}
         <div
-          className={`relative w-full overflow-hidden bg-[#07090E] pointer-events-none ${
+          className={`relative w-full overflow-hidden pointer-events-none transition-colors duration-300 ${
+            shutterSettled ? 'bg-[#07090E]' : 'bg-[#07090E]/42'
+          } ${
             isFeatured ? 'aspect-video lg:aspect-auto lg:flex-1 lg:min-h-[240px]' : 'aspect-video'
           }`}
         >
@@ -304,6 +330,52 @@ const BrandCard = React.memo(
                     : 'opacity-0'
                 }`}
               />
+            </m.div>
+          )}
+
+          {/* 進場／切換分類時緊貼快門切口刷過的光譜光刀與前後雙向漫射光暈（定版後自動從 DOM 卸載，零常駐合成層） */}
+          {!prefersReduced && !shutterSettled && bgImageUrl && !hasImageError && (
+            <m.div
+              aria-hidden="true"
+              data-testid="card-shutter-blade"
+              custom={customMotion}
+              variants={SHUTTER_BLADE_VARIANTS}
+              className="absolute inset-0 z-20 pointer-events-none will-change-[transform,opacity]"
+            >
+              <span
+                className={`block absolute inset-y-0 left-0 w-0 ${
+                  direction < 0 ? '-scale-x-100' : ''
+                }`}
+              >
+                {/* 刀鋒後方光譜漫射拖尾 */}
+                <span
+                  className={`block absolute inset-y-0 left-0 -translate-x-full ${
+                    isFeatured ? 'w-16' : 'w-11'
+                  }`}
+                  style={{
+                    background:
+                      'linear-gradient(270deg, rgba(235, 74, 46, 0.48) 0%, rgba(208, 52, 108, 0.20) 48%, transparent 100%)',
+                  }}
+                />
+                {/* 刀鋒前方暗房預照暖青光暈（照亮尚未翻開處，消除純黑遮擋感） */}
+                <span
+                  className={`block absolute inset-y-0 left-0 ${isFeatured ? 'w-10' : 'w-7'}`}
+                  style={{
+                    background:
+                      'linear-gradient(90deg, rgba(255, 150, 120, 0.28) 0%, rgba(18, 118, 184, 0.12) 58%, transparent 100%)',
+                  }}
+                />
+                {/* 2px 白芯朱紅光譜光刀本體 */}
+                <span
+                  className="block absolute inset-y-0 left-0 -translate-x-1/2 w-[2px]"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(255, 190, 168, 0.92) 0%, #FFFFFF 35%, #EB4A2E 72%, #1276B8 100%)',
+                    boxShadow:
+                      '0 0 18px rgba(235, 74, 46, 0.95), 0 0 7px rgba(255, 255, 255, 0.92)',
+                  }}
+                />
+              </span>
             </m.div>
           )}
 

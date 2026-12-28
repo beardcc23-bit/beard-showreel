@@ -95,6 +95,10 @@ describe('Lab 實驗室區塊互動、數據與實體素材守門測試', () => 
       expect(desktopHint.className).toContain('[@media(min-width:768px)_and_(hover:hover)]:flex');
 
       const mobileCard01 = screen.getByRole('button', { name: /3D 與成品對照 01/i });
+      // 驗證說明文字位於三張 3D 影片網格下方
+      expect(
+        Boolean(mobileCard01.compareDocumentPosition(desktopHint) & Node.DOCUMENT_POSITION_FOLLOWING)
+      ).toBe(true);
       const mobileWipeLayer = mobileCard01.querySelector('[data-testid="final-wipe-layer"]');
       const mobileBlade = mobileCard01.querySelector('[data-testid="optical-wipe-blade"]');
       expect(mobileWipeLayer.style.clipPath).toBe('inset(0% 100% 0% 0%)');
