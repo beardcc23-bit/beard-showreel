@@ -364,3 +364,14 @@
   - **全站終極巡檢：雙 WebGL 同屏省電與觸控滾動零重排、詮釋資料同步及套件資安漏洞清零（`LiveShaderPreview.jsx`、`OpticalLightField.jsx`、`Lab.jsx`、`index.css`、`setup.js`、`llms.txt`、`manifest.webmanifest`、`sitemap.xml`、`package-lock.json`）**：
     - `LiveShaderPreview.jsx` 略過純觸控滑動事件消除滾動熱路徑 `getBoundingClientRect` 同步重排，升級 3 頂點全螢幕三角形、無互動 `2.2s` 降頻 `12fps`、`modal-open` 彈窗休眠與 `webglcontextrestored` 自動恢復，並將顆粒係數對齊展示碼 `0.034`；`OpticalLightField.jsx` `hash()` 補上 `mod(p, 289.0)` 防 4K 螢幕顆粒精度流失。
     - `Lab.jsx` 3D 影片卡改為 `preload="metadata"` 並補上 `touch-manipulation`；`index.css` 補齊離屏與開彈窗時凍結 `animate-bounce`；`setup.js` 清零測試 `stderr` 警告；同步 `llms.txt`、`manifest.webmanifest`、`sitemap.xml`（`2026-12-27`），並無損修補升級至 `vite 7.3.8` 達成 `npm audit` `0 vulnerabilities`。
+
+## 2026-12-28
+
+### 已完成：實驗室 3D 光譜光刀自動／懸停擦除（Flame Optical Wipe）、全站播放圖示統一與行動端版面精修
+- **實驗室 3D 區塊升級「Flame 橫向光譜光刀擦除（Optical Wipe）」與單一聚光燈仲裁（`Lab.jsx`、`Lab.test.jsx`）**：
+  - **手機與觸控版（滑入中央自動擦除 ＋ 點擊往返）**：由父層單一 `IntersectionObserver`（`-28% 0px -30% 0px`）搭配螢幕中心距離仲裁選出唯一主角卡，滑入螢幕中央即由左向右劃過 `2px` 朱紅光譜光刀、以獨立容器 GPU `clip-path`（`680ms` `cubic-bezier(0.22,1,0.36,1)`）平順擦除成 `成品畫面`（擦除途中保持雙軌動態流動不斷格，定版後自動收光並暫停被遮蓋軌道穩守 iOS 4 路解碼上限），滑離中央自動擦回 `3D 環境`，點擊可隨時手動往返；手機版自動隱藏滑鼠說明文字。
+  - **電腦網頁版（Hover 光刀擦除 ＋ 游標切換說明）**：電腦滑鼠模式同步升級為同一道橫向光刀擦除（支援點擊鎖定／解鎖與視窗跨斷點縮放自動歸位），並於三張影片上方顯示 `游標移至畫面可切換 3D 環境與成品` 說明。
+- **全站播放圖示統一、計數器高速收斂與行動端零破框／零殘字精修（`VisualSynthesis.jsx`、`Manifesto.jsx`、`AnimatedCounter.jsx`、`Lab.jsx`）**：
+  - **播放圖示全面統一**：`VisualSynthesis.jsx` 外部社群（FB/IG）與站內 YouTube 作品卡全面統一顯示紅色實心播放 icon `▶`；移除 `Manifesto.jsx` 中 `LUX 髮的補給` 右側單獨多出的斜箭頭 `↗`。
+  - **行動端零破框與零殘字**：修復 `Lab.jsx` 手機版 `2026.06` 數據格溢框（響應式收斂為 `text-xl min-[375px]:text-2xl sm:text-3xl xl:text-4xl` 與 `p-4`）及 GLSL 程式碼右側切字（手機版微收為 `p-3 text-[10px] w-5`，12 行完整入鏡）；`Manifesto.jsx` 手機版三層疊卡鎖定實心暗房黑底防透字、頂部間距收緊為 `10px`（`76/86/96px`）並補齊 `03` 卡最小高度包覆 `01/02` 底邊，上下零殘字。
+  - **計數動畫與分類選中對比強化**：`AnimatedCounter.jsx` 縮短至 `0.65s` 搭配 `easeOutQuart` 四次方快起急停防快速捲動看錯數字；`VisualSynthesis.jsx` 6 大分類選中頁籤升級暗房暖紅漸層底襯與發光光譜線（維持既有章節順序）。

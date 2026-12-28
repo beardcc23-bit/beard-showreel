@@ -5,7 +5,7 @@ import { useMediaQuery } from '../../hooks/useMediaQuery';
  * 公用元件: 緩動數字累積動畫計數器
  * 採用 DOM textContent 直寫（僅在整數值改變時更新），消除滾動進場時數百次 React setState 與重渲染
  */
-const AnimatedCounter = React.memo(function AnimatedCounter({ value, trigger, duration = 1.5 }) {
+const AnimatedCounter = React.memo(function AnimatedCounter({ value, trigger, duration = 0.65 }) {
   const spanRef = useRef(null);
   const prefersReduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const targetValue = typeof value === 'number' && !isNaN(value) ? value : 0;
@@ -31,7 +31,8 @@ const AnimatedCounter = React.memo(function AnimatedCounter({ value, trigger, du
       }
       if (!startTime) startTime = timestamp;
       const progress = Math.min((timestamp - startTime) / (duration * 1000), 1);
-      const easeProgress = progress * (2 - progress); // easeOutQuad
+      const inv = 1 - progress;
+      const easeProgress = 1 - inv * inv * inv * inv; // easeOutQuart：0.3s 內即快速逼近終值，防快速捲動看錯數字
       const nextValue = progress < 1 ? Math.floor(easeProgress * targetValue) : targetValue;
 
       if (nextValue !== lastRendered && spanRef.current) {

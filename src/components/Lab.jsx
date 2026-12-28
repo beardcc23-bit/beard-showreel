@@ -5,6 +5,7 @@ import RevealHeading from './common/RevealHeading';
 import AnimatedCounter from './common/AnimatedCounter';
 import LiveShaderPreview from './common/LiveShaderPreview';
 import { useOffscreenPause } from '../hooks/useOffscreenPause';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { categories } from '../data/portfolio';
 import {
   siteBuildStats,
@@ -30,12 +31,12 @@ const SHADER_LINES = shaderExcerpt.split('\n');
 
 const StatTile = React.memo(function StatTile({ value, isNumber, unit, label, trigger }) {
   return (
-    <div className="p-5 sm:p-6 flex flex-col gap-2">
-      <div className="flex items-baseline gap-1">
-        <span className="font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-none text-title-white tabular-nums">
-          {isNumber ? <AnimatedCounter value={value} trigger={trigger} duration={1.15} /> : value}
+    <div className="p-4 sm:p-6 flex flex-col gap-2 min-w-0">
+      <div className="flex items-baseline gap-1 min-w-0">
+        <span className="font-display text-xl min-[375px]:text-2xl sm:text-3xl xl:text-4xl font-extrabold tracking-[-0.03em] leading-none text-title-white tabular-nums whitespace-nowrap">
+          {isNumber ? <AnimatedCounter value={value} trigger={trigger} duration={0.6} /> : value}
         </span>
-        {unit && <span className="text-xs text-zinc-400">{unit}</span>}
+        {unit && <span className="text-xs text-zinc-400 shrink-0">{unit}</span>}
       </div>
       <span className="text-xs text-zinc-400 font-medium tracking-[0.14em]">{label}</span>
     </div>
@@ -62,7 +63,7 @@ const MonthlyCommitChart = React.memo(function MonthlyCommitChart({ prefersReduc
         {monthlyCommits.map((d, idx) => (
           <div key={d.month} className="flex-1 h-full flex flex-col justify-end items-center gap-1.5">
             <span className="mono text-[10px] sm:text-xs text-zinc-300 tabular-nums">
-              <AnimatedCounter value={d.count} trigger={inView} duration={0.95 + idx * 0.06} />
+              <AnimatedCounter value={d.count} trigger={inView} duration={0.55 + idx * 0.04} />
             </span>
             <m.div
               initial={prefersReduced ? { scaleY: 1 } : { scaleY: 0 }}
@@ -119,7 +120,7 @@ const CategoryDistributionChart = React.memo(function CategoryDistributionChart(
               />
             </div>
             <span className="mono text-xs text-zinc-400 tabular-nums text-right">
-              <AnimatedCounter value={cat.items.length} trigger={inView} duration={0.9 + idx * 0.05} />
+              <AnimatedCounter value={cat.items.length} trigger={inView} duration={0.55 + idx * 0.035} />
             </span>
           </li>
         ))}
@@ -137,11 +138,11 @@ const ShaderCodeAndRenderSplit = React.memo(function ShaderCodeAndRenderSplit() 
       </p>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <div className="lg:col-span-7 flex flex-col">
-          <pre className="flex-1 overflow-x-auto bg-black/55 border border-white/10 p-4 sm:p-5 text-[11px] sm:text-xs leading-[1.78] mono">
+          <pre className="flex-1 overflow-x-auto bg-black/55 border border-white/10 p-3 sm:p-5 text-[10px] sm:text-xs leading-[1.78] mono">
             <code>
               {SHADER_LINES.map((line, idx) => (
                 <span key={idx} className="flex">
-                  <span className="select-none w-7 shrink-0 text-zinc-600 tabular-nums">{idx + 1}</span>
+                  <span className="select-none w-5 sm:w-7 shrink-0 text-zinc-600 tabular-nums">{idx + 1}</span>
                   <span className={line.trim().startsWith('//') ? 'text-zinc-500' : 'text-zinc-200'}>
                     {line || ' '}
                   </span>
@@ -164,23 +165,41 @@ function safePlay(videoEl) {
   if (p && typeof p.catch === 'function') p.catch(() => {});
 }
 
-// Blender 3D 模型環境連續播放 ↔ 游標滑上預覽／點擊鎖定成品影片（單軌解碼省電 ＋ 近視口懶掛載零首屏搶頻寬）
-const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersReduced }) {
+const WIPE_DURATION_MS = 680;
+const FOCAL_AUTO_WIPE_DELAY_MS = 120;
+
+// Blender 3D 模型環境 ↔ Flame 橫向光譜光刀擦除切換成品影片（手機／觸控滑入螢幕中央自動擦除 ＋ 點擊手動往返；桌機 Hover 光刀擦除 ＋ 點擊鎖定）
+const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({
+  item,
+  prefersReduced,
+  isDesktopHover,
+  isFocalActive,
+  registerCardEl,
+}) {
   const cardRef = useRef(null);
+  const setCardRef = useCallback(
+    (node) => {
+      cardRef.current = node;
+      registerCardEl?.(item.id, node);
+    },
+    [item.id, registerCardEl]
+  );
   const viewportVideoRef = useRef(null);
   const finalVideoRef = useRef(null);
   const [hasLoadedSrc, setHasLoadedSrc] = useState(
     () => typeof IntersectionObserver === 'undefined'
   );
-  const [shouldLoadFinalSrc, setShouldLoadFinalSrc] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)
-  );
+  const [shouldLoadFinalSrc, setShouldLoadFinalSrc] = useState(() => Boolean(isDesktopHover));
   const [showFinal, setShowFinal] = useState(false);
   const [pinned, setPinned] = useState(false);
+  const [isWiping, setIsWiping] = useState(false);
+
   const isVisibleRef = useRef(false);
   const showFinalRef = useRef(false);
+  const pinnedRef = useRef(false);
+  const wipeSettleTimerRef = useRef(null);
+  const focalDelayTimerRef = useRef(null);
+  const playRafRef = useRef(null);
 
   const baseUrl = import.meta.env?.BASE_URL || '/';
   const viewportSrc = `${baseUrl}${item.viewportVideo}`;
@@ -188,7 +207,31 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
   const finalSrc = `${baseUrl}${item.finalVideo}`;
   const finalPosterSrc = item.finalPoster ? `${baseUrl}${item.finalPoster}` : undefined;
 
-  const syncPlayback = useCallback(
+  useEffect(() => {
+    if (isDesktopHover) {
+      setShouldLoadFinalSrc(true);
+    }
+  }, [isDesktopHover]);
+
+  const clearTimers = useCallback(() => {
+    if (wipeSettleTimerRef.current !== null) {
+      clearTimeout(wipeSettleTimerRef.current);
+      wipeSettleTimerRef.current = null;
+    }
+    if (focalDelayTimerRef.current !== null) {
+      clearTimeout(focalDelayTimerRef.current);
+      focalDelayTimerRef.current = null;
+    }
+    if (playRafRef.current !== null) {
+      cancelAnimationFrame(playRafRef.current);
+      playRafRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => () => clearTimers(), [clearTimers]);
+
+  // 擦除定版後的單軌解碼收斂：被完全遮蔽的軌道立即暫停，確保每張卡靜止觀賞期僅跑 1 條硬體解碼管線（避開 iOS 4 路解碼上限）
+  const syncSettledPlayback = useCallback(
     (nextShowFinal, visible = isVisibleRef.current) => {
       showFinalRef.current = nextShowFinal;
       if (!visible || prefersReduced) {
@@ -196,7 +239,6 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
         finalVideoRef.current?.pause?.();
         return;
       }
-      // 同一張卡同一時間僅開啟 1 條視訊解碼管線，省下 50% GPU 硬體解碼與耗電
       if (nextShowFinal) {
         viewportVideoRef.current?.pause?.();
         safePlay(finalVideoRef.current);
@@ -206,6 +248,65 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
       }
     },
     [prefersReduced]
+  );
+
+  // 觸發橫向光刀擦除（680ms 擦除途中保持左右雙軌同時動態流動不斷格，到位後自動收光並暫停被遮蓋軌道）
+  const transitionTo = useCallback(
+    (nextShowFinal) => {
+      if (wipeSettleTimerRef.current !== null) {
+        clearTimeout(wipeSettleTimerRef.current);
+        wipeSettleTimerRef.current = null;
+      }
+      if (playRafRef.current !== null) {
+        cancelAnimationFrame(playRafRef.current);
+        playRafRef.current = null;
+      }
+
+      const changed = showFinalRef.current !== nextShowFinal;
+      showFinalRef.current = nextShowFinal;
+
+      if (nextShowFinal) {
+        setShouldLoadFinalSrc(true);
+        if (changed && finalVideoRef.current) {
+          try {
+            finalVideoRef.current.currentTime = 0;
+          } catch {
+            // metadata 尚未就緒時忽略
+          }
+        }
+      }
+
+      setShowFinal(nextShowFinal);
+
+      if (!isVisibleRef.current || prefersReduced) {
+        setIsWiping(false);
+        syncSettledPlayback(nextShowFinal);
+        return;
+      }
+
+      // 擦除開始同幀立即啟動即將露出的目標軌道（原軌道於 680ms 擦除期間繼續播放，讓光刀兩側皆為動態畫面）
+      if (nextShowFinal) {
+        playRafRef.current = requestAnimationFrame(() => {
+          playRafRef.current = null;
+          if (showFinalRef.current && isVisibleRef.current && !prefersReduced) {
+            safePlay(finalVideoRef.current);
+          }
+        });
+      } else {
+        safePlay(viewportVideoRef.current);
+      }
+
+      if (changed) {
+        setIsWiping(true);
+      }
+
+      wipeSettleTimerRef.current = setTimeout(() => {
+        wipeSettleTimerRef.current = null;
+        setIsWiping(false);
+        syncSettledPlayback(showFinalRef.current);
+      }, WIPE_DURATION_MS + 30);
+    },
+    [prefersReduced, syncSettledPlayback]
   );
 
   // 雙階段 IntersectionObserver：距視窗 420px 時才掛載影片 src（不搶首屏 Hero 頻寬），進入 120px 時啟動單軌播放
@@ -230,7 +331,7 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
       (entries) => {
         const visible = entries.some((entry) => entry.isIntersecting);
         isVisibleRef.current = visible;
-        syncPlayback(showFinalRef.current, visible);
+        syncSettledPlayback(showFinalRef.current, visible);
       },
       { rootMargin: '120px 0px' }
     );
@@ -240,71 +341,112 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
       preloadIo?.disconnect();
       playIo.disconnect();
     };
-  }, [hasLoadedSrc, syncPlayback]);
+  }, [hasLoadedSrc, syncSettledPlayback]);
 
-  // src 懶掛載完成（含手機版首次點擊掛載成品影片 src）且卡片已在可見範圍時，自動啟動當前軌道播放
+  // 手機與觸控裝置：響應父層「單一聚光燈中心仲裁」，確保同屏永遠只有最靠近螢幕中心的那 1 張主角卡自動光刀擦除為成品
   useEffect(() => {
-    if (hasLoadedSrc && isVisibleRef.current) {
-      syncPlayback(showFinalRef.current, true);
+    if (focalDelayTimerRef.current !== null) {
+      clearTimeout(focalDelayTimerRef.current);
+      focalDelayTimerRef.current = null;
     }
-  }, [hasLoadedSrc, shouldLoadFinalSrc, syncPlayback]);
 
-  const activateFinal = () => {
-    setShouldLoadFinalSrc(true);
-    if (finalVideoRef.current && !showFinalRef.current) {
-      try {
-        finalVideoRef.current.currentTime = 0;
-      } catch {
-        // metadata 尚未就緒時忽略
+    if (isDesktopHover) {
+      // 視窗由手機窄螢幕拉寬至桌機三欄橫排時，若未手動鎖定則自動歸位回 3D 模型環境
+      if (!pinnedRef.current && showFinalRef.current) {
+        transitionTo(false);
+      }
+      return undefined;
+    }
+
+    if (isFocalActive) {
+      setShouldLoadFinalSrc(true);
+      focalDelayTimerRef.current = setTimeout(() => {
+        focalDelayTimerRef.current = null;
+        transitionTo(true);
+      }, FOCAL_AUTO_WIPE_DELAY_MS);
+    } else {
+      pinnedRef.current = false;
+      setPinned(false);
+      if (showFinalRef.current) {
+        transitionTo(false);
       }
     }
-    setShowFinal(true);
-    requestAnimationFrame(() => {
-      syncPlayback(true);
-    });
-  };
 
-  const deactivateFinal = () => {
-    setShowFinal(false);
-    syncPlayback(false);
-  };
+    return () => {
+      if (focalDelayTimerRef.current !== null) {
+        clearTimeout(focalDelayTimerRef.current);
+        focalDelayTimerRef.current = null;
+      }
+    };
+  }, [isDesktopHover, isFocalActive, transitionTo]);
+
+  // src 懶掛載完成（含手機版首次觸發掛載成品影片 src）且卡片已在可見範圍時，確保當前目標軌道啟動播放
+  useEffect(() => {
+    if (hasLoadedSrc && isVisibleRef.current && !prefersReduced) {
+      if (showFinalRef.current) {
+        safePlay(finalVideoRef.current);
+      } else {
+        safePlay(viewportVideoRef.current);
+      }
+    }
+  }, [hasLoadedSrc, shouldLoadFinalSrc, prefersReduced]);
 
   const handlePointerEnter = (e) => {
     if (e.pointerType === 'mouse' && !pinned) {
-      activateFinal();
+      transitionTo(true);
     }
   };
 
   const handlePointerLeave = (e) => {
     if (e.pointerType === 'mouse' && !pinned) {
-      deactivateFinal();
+      transitionTo(false);
     }
   };
 
   const handleClick = () => {
-    const nextPinned = !pinned;
-    setPinned(nextPinned);
-    if (nextPinned) {
-      activateFinal();
-    } else {
-      deactivateFinal();
+    if (focalDelayTimerRef.current !== null) {
+      clearTimeout(focalDelayTimerRef.current);
+      focalDelayTimerRef.current = null;
     }
+    if (isDesktopHover) {
+      const nextPinned = !pinned;
+      pinnedRef.current = nextPinned;
+      setPinned(nextPinned);
+      transitionTo(nextPinned);
+      return;
+    }
+    // 手機／觸控端：點擊直接往返擦除切換當前顯示狀態（成品 ↔ 3D 環境），第一下點擊即刻響應
+    const nextShow = !showFinalRef.current;
+    pinnedRef.current = nextShow;
+    setPinned(nextShow);
+    transitionTo(nextShow);
   };
+
+  const wipeClipStyle = prefersReduced
+    ? undefined
+    : {
+        clipPath: showFinal ? 'inset(0% 0% 0% 0%)' : 'inset(0% 100% 0% 0%)',
+        WebkitClipPath: showFinal ? 'inset(0% 0% 0% 0%)' : 'inset(0% 100% 0% 0%)',
+        transition: `clip-path ${WIPE_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1), -webkit-clip-path ${WIPE_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+      };
 
   return (
     <button
-      ref={cardRef}
+      ref={setCardRef}
       type="button"
+      data-showcase-id={item.id}
       aria-pressed={showFinal}
       aria-label={`3D 與成品對照 ${item.id}：目前顯示${showFinal ? '成品畫面' : 'Blender 3D 模型環境'}`}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
       onClick={handleClick}
       className={`group relative w-full text-left flex flex-col border bg-[#05070C] transition-colors duration-300 cursor-pointer touch-manipulation focus:outline-none focus-visible:ring-1 focus-visible:ring-spectral-crimson ${
-        pinned ? 'border-spectral-crimson/60' : 'border-white/[0.14] hover:border-white/[0.32]'
+        isDesktopHover && pinned
+          ? 'border-spectral-crimson/60'
+          : 'border-white/[0.14] hover:border-white/[0.32]'
       }`}
     >
-      {/* 16:9 純淨無遮擋雙層影片銀幕 */}
+      {/* 16:9 純淨無遮擋雙層影片銀幕（以獨立外層容器驅動 GPU clip-path 橫向擦除，確保 iOS WebKit 硬體視訊層 100% 穩定裁切零閃爍） */}
       <div className="relative w-full aspect-video overflow-hidden bg-[#04060A] pointer-events-none">
         <video
           ref={viewportVideoRef}
@@ -316,26 +458,67 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
           preload="metadata"
           className="w-full h-full object-cover"
         />
-        <video
-          ref={finalVideoRef}
-          src={hasLoadedSrc && shouldLoadFinalSrc ? finalSrc : undefined}
-          poster={finalPosterSrc}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          onLoadedData={() => {
-            if (showFinalRef.current && isVisibleRef.current && !prefersReduced) {
-              safePlay(finalVideoRef.current);
-            }
-          }}
-          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ease-out ${
-            showFinal ? 'opacity-100' : 'opacity-0'
+
+        <div
+          data-testid="final-wipe-layer"
+          style={wipeClipStyle}
+          className={`absolute inset-0 overflow-hidden ${
+            prefersReduced
+              ? `transition-opacity duration-300 ${showFinal ? 'opacity-100' : 'opacity-0'}`
+              : ''
           }`}
-        />
+        >
+          <video
+            ref={finalVideoRef}
+            src={hasLoadedSrc && shouldLoadFinalSrc ? finalSrc : undefined}
+            poster={finalPosterSrc}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            onLoadedData={() => {
+              if (showFinalRef.current && isVisibleRef.current && !prefersReduced) {
+                safePlay(finalVideoRef.current);
+              }
+            }}
+            className="w-full h-full object-cover"
+          />
+        </div>
+
+        {/* 1:1 緊貼擦除切口同步推進的 2px Flame 光譜光刀（擦除期間點亮劃過，定版後柔和消隱保持四邊純淨） */}
+        {!prefersReduced && (
+          <div
+            aria-hidden="true"
+            data-testid="optical-wipe-blade"
+            style={{
+              transform: showFinal ? 'translate3d(100%, 0, 0)' : 'translate3d(0%, 0, 0)',
+              opacity: isWiping ? 1 : 0,
+              transition: `transform ${WIPE_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease-out`,
+            }}
+            className="absolute inset-0 z-20 pointer-events-none"
+          >
+            <span
+              className="block absolute inset-y-0 left-0 -translate-x-full w-7"
+              style={{
+                background:
+                  'linear-gradient(270deg, rgba(235, 74, 46, 0.38) 0%, rgba(235, 74, 46, 0.12) 52%, transparent 100%)',
+              }}
+            />
+            <span
+              className="block absolute inset-y-0 left-0 -translate-x-1/2 w-[2px]"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(255, 185, 160, 0.88) 0%, #FFFFFF 34%, #EB4A2E 72%, #1276B8 100%)',
+                boxShadow:
+                  '0 0 16px rgba(235, 74, 46, 0.95), 0 0 6px rgba(255, 255, 255, 0.9)',
+              }}
+            />
+          </div>
+        )}
+
         <div
           aria-hidden="true"
-          className={`absolute bottom-0 left-0 right-0 h-[1.5px] z-20 transition-transform duration-300 origin-left spectral-bar-h ${
+          className={`absolute bottom-0 left-0 right-0 h-[1.5px] z-20 transition-transform duration-500 origin-left spectral-bar-h ${
             showFinal ? 'scale-x-100' : 'scale-x-0'
           }`}
         />
@@ -367,9 +550,82 @@ const ShowcaseVideoCard = React.memo(function ShowcaseVideoCard({ item, prefersR
 export default function Lab() {
   const sectionRef = useRef(null);
   const statsGridRef = useRef(null);
+  const cardElsRef = useRef(new Map());
+  const [activeFocalId, setActiveFocalId] = useState(null);
   const statsInView = useInView(statsGridRef, { once: true, amount: 0.4 });
   const prefersReduced = useReducedMotion();
+  const isDesktopHover = useMediaQuery('(min-width: 768px) and (hover: hover)');
   useOffscreenPause(sectionRef);
+
+  const registerCardEl = useCallback((id, el) => {
+    if (el) {
+      cardElsRef.current.set(id, el);
+    } else {
+      cardElsRef.current.delete(id);
+    }
+  }, []);
+
+  // 手機與觸控模式單一聚光燈中心仲裁：同屏多張卡片進入中央帶時僅選出離螢幕垂直中心最近的那 1 張主角卡，杜絕雙卡同擦與超出 iOS 解碼上限
+  useEffect(() => {
+    if (isDesktopHover || typeof IntersectionObserver === 'undefined') {
+      setActiveFocalId(null);
+      return undefined;
+    }
+
+    const ratioMap = new Map();
+
+    const pickSingleSpotlight = () => {
+      const vh = Math.max(1, window.innerHeight || 800);
+      const viewportCenterY = vh * 0.49;
+      let bestId = null;
+      let bestScore = -Infinity;
+
+      ratioMap.forEach((ratio, id) => {
+        if (ratio < 0.35) return;
+        const el = cardElsRef.current.get(id);
+        let centerBonus = 0;
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.height > 0) {
+            const cardCenterY = rect.top + rect.height * 0.5;
+            centerBonus = -Math.abs(cardCenterY - viewportCenterY) / vh;
+          }
+        }
+        const score = ratio * 0.4 + centerBonus;
+        if (score > bestScore) {
+          bestScore = score;
+          bestId = id;
+        }
+      });
+
+      setActiveFocalId((prev) => (prev === bestId ? prev : bestId));
+    };
+
+    const focalIo = new IntersectionObserver(
+      (entries) => {
+        for (let i = 0; i < entries.length; i += 1) {
+          const entry = entries[i];
+          const id = entry.target?.dataset?.showcaseId;
+          if (!id) continue;
+          const ratio =
+            typeof entry.intersectionRatio === 'number' ? entry.intersectionRatio : 1;
+          if (entry.isIntersecting && ratio >= 0.35) {
+            ratioMap.set(id, ratio);
+          } else {
+            ratioMap.delete(id);
+          }
+        }
+        pickSingleSpotlight();
+      },
+      {
+        rootMargin: '-28% 0px -30% 0px',
+        threshold: [0, 0.35, 0.6, 0.85],
+      }
+    );
+
+    cardElsRef.current.forEach((el) => focalIo.observe(el));
+    return () => focalIo.disconnect();
+  }, [isDesktopHover]);
 
   return (
     <section
@@ -456,19 +712,26 @@ export default function Lab() {
 
               <div className="flex flex-col gap-3">
                 <p
-                  data-testid="lab-3d-touch-hint"
-                  className="flex [@media(min-width:768px)_and_(hover:hover)]:hidden items-center gap-2 text-xs sm:text-sm text-zinc-300 font-medium tracking-wide"
+                  data-testid="lab-3d-desktop-hint"
+                  className="hidden [@media(min-width:768px)_and_(hover:hover)]:flex items-center gap-2 text-xs sm:text-sm text-zinc-300 font-medium tracking-wide"
                 >
                   <span
                     aria-hidden="true"
                     className="w-1.5 h-1.5 rounded-full bg-spectral-crimson shadow-[0_0_8px_rgba(235,74,46,0.85)] shrink-0"
                   />
-                  <span>點擊畫面可切換 3D 環境與成品</span>
+                  <span>游標移至畫面可切換 3D 環境與成品</span>
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
                   {lab3dShowcases.map((item) => (
-                    <ShowcaseVideoCard key={item.id} item={item} prefersReduced={prefersReduced} />
+                    <ShowcaseVideoCard
+                      key={item.id}
+                      item={item}
+                      prefersReduced={prefersReduced}
+                      isDesktopHover={isDesktopHover}
+                      isFocalActive={activeFocalId === item.id}
+                      registerCardEl={registerCardEl}
+                    />
                   ))}
                 </div>
               </div>

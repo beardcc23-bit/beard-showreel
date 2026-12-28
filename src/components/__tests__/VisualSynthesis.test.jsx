@@ -38,6 +38,15 @@ describe('VisualSynthesis Component', () => {
     expect(samsungTabLink).toHaveAttribute('rel', 'noopener noreferrer');
     expect(samsungTabLink).toHaveAttribute('href', 'https://www.facebook.com/reel/1338163857656555');
     expect(tokuyoBtn.className).not.toContain('col-span-2');
+
+    // 驗證外部影片卡與站內 YouTube 卡統一使用相同的實心播放圖示（fill="currentColor"），不混雜單獨的斜箭頭 icon
+    const samsungSvg = samsungTabLink.querySelector('svg');
+    const tokuyoSvg = tokuyoBtn.querySelector('svg');
+    expect(samsungSvg).not.toBeNull();
+    expect(tokuyoSvg).not.toBeNull();
+    expect(samsungSvg?.getAttribute('fill')).toBe('currentColor');
+    expect(tokuyoSvg?.getAttribute('fill')).toBe('currentColor');
+    expect(samsungSvg?.innerHTML).toBe(tokuyoSvg?.innerHTML);
   });
 
   it('routes inline YouTube video clicks and keeps linkless cards non-interactive without icons', () => {

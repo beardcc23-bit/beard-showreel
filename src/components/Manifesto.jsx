@@ -39,7 +39,7 @@ const lawCategories = [
     ambientGlow: 'radial-gradient(circle at 88% 12%, rgba(114, 88, 178, 0.18) 0%, transparent 62%)',
     quoteBorderClass: 'border-[#785FB8]/75',
     watermarkClass: 'text-[#7E66BC]/[0.09]',
-    stickyTop: 'top-[92px] md:top-32',
+    stickyTop: 'top-[86px] md:top-32',
     quote: '「去背切得再乾淨，光不對，一眼就假。」',
     desc: '最花時間的是髮絲、半透明邊緣、綠色反光，還有人和背景之間的光要對上。這些沒處理好，觀眾說不出哪裡怪，但就是覺得假。',
     params: [
@@ -61,7 +61,7 @@ const lawCategories = [
     ambientGlow: 'radial-gradient(circle at 88% 12%, rgba(18, 118, 184, 0.19) 0%, transparent 62%)',
     quoteBorderClass: 'border-[#1276B8]/75',
     watermarkClass: 'text-[#1276B8]/[0.09]',
-    stickyTop: 'top-[108px] md:top-40',
+    stickyTop: 'top-[96px] md:top-40',
     quote: '「修得好看，但不能修到不像本人。」',
     desc: '代言人的臉和身材要好看，但不能像塑膠。我逐格檢視處理膚質、輪廓和體態，盡量保留毛孔和皮膚原本的紋理。',
     params: [
@@ -249,7 +249,7 @@ export default function Manifesto({ onPlayVideo }) {
             </ScrubText>
           </div>
 
-          {/* 右側：三層滾動堆疊磨砂毛玻璃分鏡面板 (Sticky-Stack，桌機與手機皆由 01 -> 02 -> 03 依序疊壓) */}
+          {/* 右側：三層滾動堆疊磨砂毛玻璃分鏡面板 (Sticky-Stack，尾端預留 Content-Box 緩衝補償 01/02 與較短 03 卡的高度差，確保停讀 03 時上方僅露精準 10px 玻璃切邊不頂出殘字) */}
           <div className="md:col-span-7 flex flex-col gap-8 md:gap-14">
             {lawCategories.map((cat, idx) => (
               <div
@@ -258,7 +258,11 @@ export default function Manifesto({ onPlayVideo }) {
                 style={{ zIndex: 11 + idx }}
                 className={`sticky ${cat.stickyTop}`}
               >
-                <RefractionCard className="w-full p-7 sm:p-10 !bg-[#060911]/[0.92] md:!backdrop-blur-md">
+                <RefractionCard
+                  className={`w-full p-7 sm:p-10 max-md:!bg-none !bg-[#060911] md:!bg-[#060911]/[0.92] md:!backdrop-blur-md ${
+                    idx === lawCategories.length - 1 ? 'max-md:min-h-[530px]' : ''
+                  }`}
+                >
                   {/* 內層裁切裝飾容器（保留外層 3D 立體玻璃厚邊不被 overflow-hidden 裁掉） */}
                   <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
                     <div className="absolute top-0 left-0 right-0 h-[2px] spectral-flow-line" />
@@ -309,7 +313,7 @@ export default function Manifesto({ onPlayVideo }) {
                                 href={safeExternalUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="group/play w-full flex items-center justify-between text-left mb-2 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-spectral-crimson"
+                                className="group/play w-full flex items-center text-left mb-2 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-spectral-crimson"
                               >
                                 <span className="inline-flex items-center gap-2.5 text-sm sm:text-[15px] font-medium text-title-white group-hover/play:text-dawn-gold transition-colors">
                                   <Play
@@ -319,10 +323,6 @@ export default function Manifesto({ onPlayVideo }) {
                                   />
                                   <span>{param.key}</span>
                                 </span>
-                                <ArrowUpRight
-                                  size={14}
-                                  className="shrink-0 text-zinc-500 group-hover/play:text-spectral-crimson group-hover/play:translate-x-0.5 group-hover/play:-translate-y-0.5 transition-[color,transform] duration-200"
-                                />
                               </a>
                             ) : (
                               <button

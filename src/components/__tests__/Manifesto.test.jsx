@@ -54,5 +54,11 @@ describe('Manifesto 元件懸浮預覽與互動測試', () => {
       undefined,
       'Epop 輕鬆學英文'
     );
+
+    // 驗證 LUX 髮的補給外部案例與其他案例統一僅顯示單一左側播放 icon，右側不多出額外斜箭頭 icon
+    const luxLink = screen.getByRole('link', { name: 'LUX 髮的補給' });
+    expect(luxLink.querySelectorAll('svg')).toHaveLength(1);
+    expect(epopBtn.querySelectorAll('svg')).toHaveLength(1);
+    expect(luxLink.querySelector('svg')?.innerHTML).toBe(epopBtn.querySelector('svg')?.innerHTML);
   });
 });

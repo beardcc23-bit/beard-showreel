@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { m, AnimatePresence, useInView, useReducedMotion } from 'framer-motion';
-import { Play, ArrowUpRight, ArrowRight } from './common/Icons';
+import { Play, ArrowRight } from './common/Icons';
 import { categories, normalizeItem } from '../data/portfolio';
 import { NAV_SCROLL_OFFSET } from '../constants/heroScroll';
 import { APP_EVENTS } from '../constants/siteConfig';
@@ -340,16 +340,11 @@ const BrandCard = React.memo(
             {item.name}
           </span>
 
-          {isInlineVideo ? (
+          {isInteractive ? (
             <Play
               size={11}
               fill="currentColor"
               className="shrink-0 text-spectral-crimson opacity-85 group-hover:opacity-100 transition-opacity"
-            />
-          ) : isExternalVideo ? (
-            <ArrowUpRight
-              size={14}
-              className="shrink-0 text-spectral-crimson transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />
           ) : null}
         </m.div>
@@ -589,12 +584,12 @@ export default function VisualSynthesis({ onPlayVideo }) {
                   <>
                     <m.div
                       layoutId="activeTabSurface"
-                      className="absolute inset-0 bg-white/[0.07] pointer-events-none"
+                      className="absolute inset-0 bg-gradient-to-t from-spectral-crimson/[0.18] via-spectral-crimson/[0.06] to-white/[0.03] pointer-events-none"
                       transition={emilSpring.indicator}
                     />
                     <m.div
                       layoutId="activeTabGlow"
-                      className="absolute bottom-0 left-0 right-0 h-[2px] pointer-events-none spectral-indicator-h"
+                      className="absolute bottom-0 left-0 right-0 h-[2.5px] shadow-[0_0_12px_rgba(235,74,46,0.55)] pointer-events-none spectral-indicator-h"
                       transition={emilSpring.indicator}
                     />
                   </>
